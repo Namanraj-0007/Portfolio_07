@@ -1,5 +1,19 @@
-# Portfolio_07
+# Namandip Raj Portfolio
 
-Namandip Raj's portfolio website.
+A responsive portfolio built with the existing HTML/CSS design and React components for the About section and featured project cards. GSAP and ScrollTrigger power section reveals and pointer-driven 3D tilt; `@gsap/react` scopes animations and cleans them up with each component.
 
-Built with HTML, CSS, and JavaScript, with a React and Framer Motion music controller.
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+## Production build
+
+```sh
+npm run build
+npm run preview
+```
+
+Vite writes the production site to `dist/`.

@@ -16,6 +16,7 @@ import { motion } from 'framer-motion';
 
   function SoundController() {
     const audioRef = React.useRef(null);
+    const controllerRef = React.useRef(null);
     const wantedRef = React.useRef(false);
     const volumeRef = React.useRef(Number(saved.volume) || 0);
     const positionRef = React.useRef(Number(saved.position) || 0);
@@ -24,10 +25,19 @@ import { motion } from 'framer-motion';
     const savedBucketRef = React.useRef(-1);
     const positionRestoredRef = React.useRef(false);
     const [volume, setVolume] = React.useState(volumeRef.current);
+    const [volumeOpen, setVolumeOpen] = React.useState(false);
     const [playing, setPlaying] = React.useState(false);
     const [failed, setFailed] = React.useState(false);
     const [status, setStatus] = React.useState(saved.enabled ? 'Soundtrack paused. Activate the gramophone to resume.' : 'Soundtrack off');
     const [resumeAvailable, setResumeAvailable] = React.useState(Boolean(saved.enabled));
+
+    React.useEffect(() => {
+      function closeVolume(event) {
+        if (!controllerRef.current?.contains(event.target)) setVolumeOpen(false);
+      }
+      document.addEventListener('pointerdown', closeVolume);
+      return () => document.removeEventListener('pointerdown', closeVolume);
+    }, []);
 
     function persist(enabled = wantedRef.current) {
       const audio = audioRef.current;
@@ -149,32 +159,34 @@ import { motion } from 'framer-motion';
       };
     }, []);
 
-    const controllerClass = `sound-controller${playing ? ' is-playing' : ''}`;
-    return h('div', { className: controllerClass },
+    const controllerClass = `sound-controller${playing ? ' is-playing' : ''}${volumeOpen ? ' is-volume-open' : ''}`;
+    return h('div', { className: controllerClass, ref: controllerRef },
       h(motion.button, {
-        className: 'gramophone-trigger', type: 'button', onClick: togglePlayback,
+        className: 'gramophone-trigger', type: 'button', onClick: () => { setVolumeOpen((open) => !open); togglePlayback(); },
         'aria-label': playing ? 'Pause background soundtrack' : (resumeAvailable ? 'Resume background soundtrack' : 'Play background soundtrack'),
-        'aria-pressed': playing, title: 'Background soundtrack',
-        whileHover: { y: -6, rotateX: 5, rotateY: -7 },
+        'aria-pressed': playing, 'aria-expanded': volumeOpen, 'aria-controls': 'music-volume', title: playing ? 'Pause soundtrack and adjust volume' : 'Play soundtrack and adjust volume',
+        whileHover: { y: -2, rotateX: 5, rotateY: -6 },
         whileTap: { scale: .97 },
         transition: { type: 'spring', stiffness: 260, damping: 22 }
       },
-        h('span', { className: 'gramophone-art', 'aria-hidden': 'true' },
-          h('span', { className: 'gramophone-horn' }, h('i', { className: 'horn-mouth' })),
-          h('span', { className: 'gramophone-neck' }),
-          h('span', { className: 'vinyl-record' }, h('i', null)),
-          h('span', { className: 'gramophone-arm' }),
-          h('span', { className: 'gramophone-base' }, h('i', null), h('i', null), h('i', null)),
-          h('span', { className: 'floating-notes' }, h('i', null, '♪'), h('i', null, '♫'), h('i', null, '♪'))
-        ),
-        h('span', { className: 'sound-hint', 'aria-hidden': 'true' }, failed ? 'Audio unavailable' : (playing ? 'Sound off?' : 'Sound on?'))
-      ),
-      h('div', { className: 'sound-controls' },
-        h('div', { className: 'audio-visualizer', 'aria-hidden': 'true' }, ...Array.from({ length: 7 }, (_, index) => h('i', { key: index }))),
-        h('label', { className: 'volume-control', htmlFor: 'sound-volume' },
-          h('span', { 'aria-hidden': 'true' }, 'VOL'),
-          h('input', { id: 'sound-volume', type: 'range', min: 0, max: 100, value: Math.round(volume * 100), onChange: changeVolume, 'aria-label': 'Background music volume' })
+        h('svg', { className: 'music-model', viewBox: '0 0 100 100', focusable: 'false', 'aria-hidden': 'true' },
+            h('defs', null,
+              h('linearGradient', { id: 'headphone-shell', x1: '0', y1: '0', x2: '1', y2: '1' }, h('stop', { offset: '0', stopColor: '#eaffff' }), h('stop', { offset: '.38', stopColor: '#78dced' }), h('stop', { offset: '.72', stopColor: '#347fa7' }), h('stop', { offset: '1', stopColor: '#15294b' })),
+              h('linearGradient', { id: 'headphone-pad', x1: '0', y1: '0', x2: '1', y2: '1' }, h('stop', { offset: '0', stopColor: '#b5f4ff' }), h('stop', { offset: '.45', stopColor: '#418daf' }), h('stop', { offset: '1', stopColor: '#132542' }))
+            ),
+            h('path', { className: 'headphone-band-shadow', d: 'M25 54V45a25 25 0 0 1 50 0v9' }),
+            h('path', { className: 'headphone-band', d: 'M25 53V44a25 25 0 0 1 50 0v9' }),
+            h('path', { className: 'headphone-cup-side', d: 'M20 49h10v31H20q-5-2-5-7V56q0-6 5-7Zm50 0h10q5 1 5 7v17q0 6-5 8H70Z' }),
+            h('path', { className: 'headphone-cup', d: 'M20 47h10q4 1 4 6v23q0 6-5 7H20q-5-1-5-7V54q0-6 5-7Zm50 0h10q5 1 5 7v22q0 6-5 7H70q-5-1-5-7V53q0-5 5-6Z' }),
+            h('path', { className: 'headphone-detail', d: 'M21 54v21m58-21v21' })
         )
+      ),
+      h('label', { className: 'volume-dial', title: `Volume ${Math.round(volume * 100)}%` },
+        h('span', { className: 'volume-dial-face', style: { '--volume-angle': `${volume * 270 - 135}deg`, '--volume-level': `${volume * 100}%` }, 'aria-hidden': 'true' },
+          h('i', { className: 'volume-dial-indicator' }),
+          h('i', { className: 'volume-dial-center' })
+        ),
+        h('input', { id: 'music-volume', type: 'range', min: 0, max: 100, value: Math.round(volume * 100), onChange: changeVolume, 'aria-label': `Music volume, ${Math.round(volume * 100)} percent`, tabIndex: volumeOpen ? 0 : -1 })
       ),
       h('audio', { ref: audioRef, src: trackUrl, preload: 'none', loop: true }),
       h('span', { className: 'sr-only', role: 'status', 'aria-live': 'polite' }, status)

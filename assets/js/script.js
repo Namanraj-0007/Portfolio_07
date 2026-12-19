@@ -1,3 +1,16 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { Flip } from 'gsap/Flip';
+import { Observer } from 'gsap/Observer';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { TextPlugin } from 'gsap/TextPlugin';
+
+window.gsap = gsap;
+window.ScrollTrigger = ScrollTrigger;
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlugin, ScrambleTextPlugin, TextPlugin);
+
 (() => {
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -5,31 +18,40 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const githubName = 'Namanraj-0007';
 
-  // Project artwork is composed from lightweight CSS geometry, not the retired screenshots.
-  const projects = [
-    { name: 'NamAI Career Copilot', category: 'CAREER TOOLS · LLM APPLICATION', number: '01', art: 'namai', description: 'A resume analysis and job-matching app. It turns parsed resumes into structured skills and ATS feedback, finds weighted role matches, and offers context-aware chat with a rule-based fallback.', stack: ['React', 'Tailwind CSS', 'Node.js', 'Express.js', 'Groq API · Llama 3.3', 'pdf-parse'], architecture: 'Resume PDF → pdf-parse → structured LLM analysis → weighted job matching → context-aware chat. Local analysis and rule-based replies keep core paths useful when model calls fail.', challenge: 'Model responses and resume text can be inconsistent. The backend extracts structured JSON, falls back to local analysis when parsing or API calls fail, and applies a tested 85/15 required-versus-optional skill weighting.', code: 'https://github.com/Namanraj-0007/NamAI-Carrer-CoPilot' },
-    { name: 'Designify AI', category: 'GENERATIVE UI · FIGMA TO REACT', number: '02', art: 'designify', description: 'A Figma-to-React generator that parses design files, creates React and TypeScript code, and supports previews, version history, and ZIP export.', stack: ['React', 'TypeScript', 'Tailwind CSS', 'FastAPI', 'MongoDB Atlas', 'Gemini API', 'Google OAuth'], architecture: 'Figma REST API → recursive node-tree parser → Gemini prompt construction → generated React/TypeScript → code preview and ZIP export. MongoDB Atlas persists generation history.', challenge: 'Nested design nodes require reliable traversal, while model calls can fail transiently. A recursive parser extracts layout and visual tokens; exponential backoff and template-based output provide a fallback.', code: 'https://github.com/Namanraj-0007/Desinify_AI' },
-    { name: 'Intervo AI', category: 'VOICE · INTERVIEW PREPARATION', number: '03', art: 'intervo', description: 'An AI interview platform using voice and conversational AI to assess responses and provide interview feedback.', stack: ['Conversational AI', 'Voice', 'Full stack'], architecture: 'Voice-led interview experience with conversational evaluation and feedback. Detailed public architecture and repository links are not available in the supplied portfolio data.', challenge: 'A voice interview needs to feel like a conversation while producing useful feedback. The existing project description centers on response assessment and performance reports.', code: '', live: '' },
-    { name: 'ChatNova', category: 'CONVERSATIONAL ASSISTANT', number: '04', art: 'chatnova', description: 'A conversational customer-support chatbot built with Node.js, Express, and Dialogflow.', stack: ['Node.js', 'Express', 'Dialogflow API'], architecture: 'Node.js and Express provide the application layer, with Dialogflow handling conversational intent.', challenge: 'The project description emphasizes an approachable support flow backed by natural-language processing.', code: 'https://github.com/NamanRaj0007/ai-chatbot', live: 'https://ai-chatbot-demo.netlify.app/' },
-    { name: 'Crop Yield Prediction', category: 'APPLIED MACHINE LEARNING', number: '05', art: 'crop', description: 'A machine-learning web application that estimates crop yields from soil data, weather conditions, and historical trends.', stack: ['Python', 'Flask', 'Machine Learning'], architecture: 'A Flask web application accepts crop-related inputs and uses machine-learning models to return a yield prediction.', challenge: 'Agricultural predictions depend on several input signals; the project brings soil, weather, and historical trends into one workflow.', code: 'https://github.com/namandip-raj/crop-yield-prediction', live: 'https://crop-yield-prediction-demo.herokuapp.com/' },
-    { name: 'Smart Finance Dashboard', category: 'PERSONAL FINANCE', number: '06', art: 'finance', description: 'A personal finance dashboard for tracking expenses, investments, and budgets with data visualizations.', stack: ['React', 'Node.js', 'MongoDB'], architecture: 'A React frontend connects to a Node.js backend and MongoDB data store for finance tracking and dashboard views.', challenge: 'The dashboard organizes multiple personal-finance views—expenses, investments, and budgets—into one application.', code: 'https://github.com/namandip-raj/smart-finance-dashboard', live: 'https://smart-finance-dashboard.herokuapp.com/' },
-    { name: 'Income Tax Calculator', category: 'WEB TOOL · PERSONAL FINANCE', number: '07', art: 'tax', description: 'A web calculator that estimates income tax from user-provided income, deductions, and tax slabs.', stack: ['HTML', 'CSS', 'JavaScript'], architecture: 'A browser-based form applies tax rules to the supplied income and deduction values and presents an estimate.', challenge: 'The interface keeps the calculation direct, with user inputs mapped to the applicable slabs.', code: 'https://github.com/Namanraj-0007/incometax-calculator', live: 'https://incometax-calculator-demo.netlify.app/' }
-  ];
+  // Scroll-driven 3D section navigator.
+  const sectionNavigator = $('.section-navigator');
+  if (sectionNavigator) {
+    const navLinks = $$('.section-rail-link', sectionNavigator);
+    const currentIndex = $('.section-nav-index', sectionNavigator);
+    const currentTitle = $('.section-nav-title', sectionNavigator);
+    let activeSection = 'home';
+    function activateSection(id) {
+      const link = navLinks.find((item) => item.hash === `#${id}`);
+      if (!link || activeSection === id) return;
+      activeSection = id;
+      navLinks.forEach((item) => {
+        const active = item === link;
+        item.classList.toggle('is-active', active);
+        if (active) item.setAttribute('aria-current', 'location');
+        else item.removeAttribute('aria-current');
+      });
+      currentIndex.textContent = `${String(navLinks.indexOf(link) + 1).padStart(2, '0')} / ${String(navLinks.length).padStart(2, '0')}`;
+      currentTitle.textContent = link.getAttribute('aria-label');
+      if (!reducedMotion) gsap.fromTo(currentTitle, { rotationX: -58, y: 9, autoAlpha: .35, transformPerspective: 700 }, { rotationX: 0, y: 0, autoAlpha: 1, duration: .42, ease: 'back.out(1.45)', overwrite: true, clearProps: 'transform' });
+    }
+    navLinks.forEach((link) => link.addEventListener('click', () => activateSection(link.hash.slice(1))));
+    navLinks.forEach((link) => {
+      const section = $(link.hash);
+      if (!section) return;
+      ScrollTrigger.create({ trigger: section, start: 'top 54%', end: 'bottom 46%', onEnter: () => activateSection(section.id), onEnterBack: () => activateSection(section.id) });
+    });
+    ScrollTrigger.refresh();
+  }
 
   const artMarkup = (project) => `<div class="project-art art-${project.art}" aria-hidden="true">
     <span class="art-kicker">${project.number} / ${project.category}</span><span class="art-lines"></span><span class="art-lines two"></span><span class="art-shape"></span><span class="art-bubble"></span><span class="art-bubble two"></span>
     <div class="art-window"><div class="window-bar"><i></i><i></i><i></i></div><span class="ui-line mid"></span><span class="ui-line"></span><span class="ui-line short"></span><span class="ui-panel"></span></div>
     <span class="art-prompt">${project.name}</span><span class="art-word">OPEN WORLD ↗</span></div>`;
-  function renderProjects() {
-    const grid = $('#project-grid');
-    grid.replaceChildren(...projects.map((project) => {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'project-card'; button.dataset.project = project.number; button.setAttribute('aria-label', `Open case study: ${project.name}`);
-      button.innerHTML = `${artMarkup(project)}<span class="project-hint" aria-hidden="true">↗</span><div class="project-meta"><span class="project-category">${project.category}</span><span class="project-number">${project.number}</span></div><div class="project-info"><h3>${project.name}</h3><p>${project.description}</p><div class="project-tags">${project.stack.slice(0, 4).map((tag) => `<span>${tag}</span>`).join('')}</div></div>`;
-      button.addEventListener('click', () => openProject(project)); return button;
-    }));
-  }
-  renderProjects();
-
   // Expanding case studies use native dialog behavior for keyboard and screen-reader support.
   const dialog = $('#project-dialog');
   function openProject(project) {
@@ -44,19 +66,35 @@
     if (project.code) { const link = document.createElement('a'); link.href = project.code; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'View source ↗'; actions.append(link); }
     if (!project.live && !project.code) { const text = document.createElement('span'); text.className = 'no-link'; text.textContent = 'Public links not listed'; actions.append(text); }
     dialog.showModal();
+    if (!reducedMotion) {
+      gsap.fromTo(dialog, { autoAlpha: 0, y: 22, scale: .97, rotationX: -3, transformPerspective: 1000 }, { autoAlpha: 1, y: 0, scale: 1, rotationX: 0, duration: .42, ease: 'power3.out', clearProps: 'transform' });
+      gsap.fromTo($$('.dialog-description,.dialog-stack,.dialog-architecture,.dialog-actions', dialog), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .38, stagger: .07, delay: .12, ease: 'power2.out', clearProps: 'transform' });
+    }
   }
   $('.dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { const card = $(`[data-project="${dialog.dataset.project || ''}"]`); card?.focus(); });
-  $$('.project-card').forEach((card) => card.addEventListener('click', () => { dialog.dataset.project = card.dataset.project; }));
+  document.addEventListener('portfolio:open-project', (event) => { const project = event.detail; if (!project) return; dialog.dataset.project = project.number; openProject(project); });
 
   // The portrait opens the radial section map; motion is kept gentle and pointer driven.
   const hero = $('.hero'); const portrait = $('.hero-portrait');
   const portraitButton = $('#portrait-wrap'); const orbitNav = $('#orbit-nav');
+  const orbitSpark = $('.orbit-spark');
+  let heroGestureObserver = null;
+  let orbitSparkTween = null;
   function setOrbitOpen(open) {
     hero.classList.toggle('nav-open', open);
     portraitButton.setAttribute('aria-expanded', String(open));
     orbitNav.setAttribute('aria-hidden', String(!open));
+    heroGestureObserver?.kill(); heroGestureObserver = null;
+    orbitSparkTween?.kill(); orbitSparkTween = null;
+    if (open && !reducedMotion) {
+      heroGestureObserver = Observer.create({ target: hero, type: 'wheel,touch', tolerance: 35, preventDefault: false, onDown: () => setOrbitOpen(false), onUp: () => setOrbitOpen(false) });
+      if (orbitSpark) {
+        gsap.set(orbitSpark, { autoAlpha: 1 });
+        orbitSparkTween = gsap.to(orbitSpark, { duration: 2.4, repeat: -1, ease: 'none', motionPath: { path: $('.orbit-lines path'), align: $('.orbit-lines path'), alignOrigin: [.5, .5] } });
+      }
+    } else if (orbitSpark) gsap.set(orbitSpark, { autoAlpha: 0 });
   }
   portraitButton.addEventListener('click', () => setOrbitOpen(!hero.classList.contains('nav-open')));
   $$('.orbit-link').forEach((link) => link.addEventListener('click', () => setOrbitOpen(false)));
@@ -67,6 +105,18 @@
     setOrbitOpen(false);
   });
   addEventListener('keydown', (event) => { if (event.key === 'Escape' && hero.classList.contains('nav-open')) setOrbitOpen(false); });
+
+  document.addEventListener('click', (event) => {
+    const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+    if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(anchor.getAttribute('href').slice(1));
+    if (!target) return;
+    event.preventDefault();
+    history.pushState(null, '', `#${target.id}`);
+    if (hero.classList.contains('nav-open')) setOrbitOpen(false);
+    if (reducedMotion) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else gsap.to(window, { duration: .85, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: target, offsetY: 78, autoKill: true } });
+  });
 
   // Persistent whole-site day/night switch, defaulting to the cinematic night scene.
   const themeToggle = $('#theme-toggle');
@@ -79,23 +129,61 @@
     try { localStorage.setItem('namandip-portfolio-theme', day ? 'day' : 'night'); } catch { /* Theme still works for this visit. */ }
   }
   applyTheme(document.documentElement.dataset.theme || 'night');
-  themeToggle.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'day' ? 'night' : 'day'));
+  let themeAnimating = false;
+  themeToggle.addEventListener('click', () => {
+    if (themeAnimating) return;
+    const nextTheme = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';
+    const heroText = $$('.hero-copy > *').concat($('.hero-title'), $('.moon'));
+    if (reducedMotion || !window.gsap) { applyTheme(nextTheme); return; }
+    themeAnimating = true;
+    const themeTargets = $$('.site-header,.section-label,.section h2,.fact-card,.journey-card,.github-board,.contact-form,.project-card,.about-highlights>div');
+    const themeState = Flip.getState(themeTargets);
+    gsap.to(heroText, { opacity: 0, y: -9, duration: .18, stagger: .025, ease: 'power2.in', onComplete: () => {
+      const switchTl = gsap.timeline({ onComplete: () => { themeAnimating = false; } });
+      switchTl.to(themeToggle, { scale: .78, rotationY: 88, rotationZ: -20, duration: .22, ease: 'power2.in' })
+        .add(() => {
+          applyTheme(nextTheme);
+          Flip.from(themeState, { duration: .6, ease: 'power2.inOut', stagger: .008, absolute: false, fade: true });
+        })
+        .to(themeToggle, { scale: 1, rotationY: 360, rotationZ: 0, duration: .58, ease: 'back.out(1.7)', clearProps: 'transform' });
+      gsap.fromTo(heroText, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .52, stagger: .035, ease: 'power3.out', clearProps: 'opacity,transform' });
+    }});
+  });
 
-  // Gentle portrait parallax: subtle on desktop, disabled for reduced-motion preferences.
+  if (!reducedMotion && window.gsap) {
+    gsap.fromTo($$('.hero-copy > *'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .75, stagger: .09, delay: .18, ease: 'power3.out', clearProps: 'opacity,transform' });
+    const heroTitle = $('.hero-title');
+    gsap.fromTo(heroTitle, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: 1.1, delay: .12, ease: 'power2.out', clearProps: 'opacity,transform' });
+    gsap.to(heroTitle, { duration: 1.15, delay: .14, ease: 'none', scrambleText: { text: heroTitle.dataset.text, chars: 'upperCase', speed: .42, revealDelay: .12 } });
+    $$('.section:not(#about) > .section-label').forEach((label) => gsap.fromTo(label,
+      { autoAlpha: 0, x: -20, scale: .97 },
+      { autoAlpha: 1, x: 0, scale: 1, duration: .68, ease: 'power3.out', clearProps: 'transform',
+        scrollTrigger: { trigger: label, start: 'top 90%', once: true } }
+    ));
+    $$('.section:not(#about) .section-heading,.skill-constellation,.skill-description,.journey-card,.github-board,.terminal,.contact-copy,.contact-form').forEach((block) => gsap.fromTo(block,
+      { autoAlpha: 0, y: 34, rotationX: -5, transformPerspective: 1000, transformOrigin: 'center bottom' },
+      { autoAlpha: 1, y: 0, rotationX: 0, duration: .75, ease: 'power3.out', clearProps: 'transform',
+        scrollTrigger: { trigger: block, start: 'top 86%', once: true } }
+    ));
+  }
+
+  // Let the portrait lean toward the pointer without changing its click target or orbit action.
   if (!reducedMotion && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    gsap.set(portrait, { '--portrait-shift-x': '0px' });
+    const shiftPortrait = gsap.quickTo(portrait, '--portrait-shift-x', { duration: .32, ease: 'power3.out' });
     hero.addEventListener('pointermove', (event) => {
-      const rect = hero.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - .5; const y = (event.clientY - rect.top) / rect.height - .5;
-      portrait.style.translate = `${x * 18}px ${y * 10}px`;
-      portrait.style.setProperty('--portrait-tilt-x', `${-y * 5}deg`);
-      portrait.style.setProperty('--portrait-tilt-y', `${x * 7}deg`);
+      const rect = hero.getBoundingClientRect();
+      const x = Math.max(-.5, Math.min(.5, (event.clientX - rect.left) / rect.width - .5));
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      shiftPortrait(x * 30);
+      portrait.style.setProperty('--portrait-tilt-y', `${x * 9}deg`);
       const name = $('.hero-title');
       name.style.setProperty('--name-tilt-x', `${-y * 3.5}deg`);
       name.style.setProperty('--name-tilt-y', `${x * 4.5}deg`);
       name.classList.add('is-hovered');
     }, { passive: true });
     hero.addEventListener('pointerleave', () => {
-      portrait.style.translate = '';
-      portrait.style.removeProperty('--portrait-tilt-x');
+      shiftPortrait(0);
       portrait.style.removeProperty('--portrait-tilt-y');
       const name = $('.hero-title');
       name.style.removeProperty('--name-tilt-x');
@@ -108,7 +196,7 @@
   const progress = $('.scroll-progress'), backTop = $('.back-top');
   function updateScroll() { const max = document.documentElement.scrollHeight - innerHeight; progress.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`; backTop.classList.toggle('visible', scrollY > 500); }
   addEventListener('scroll', updateScroll, { passive: true }); updateScroll();
-  backTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' }));
+  backTop.addEventListener('click', () => reducedMotion ? scrollTo({ top: 0, behavior: 'instant' }) : gsap.to(window, { duration: .9, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: 0, autoKill: true } }));
 
   // Skill constellation.
   const skills = {
@@ -118,7 +206,15 @@
     data: { title: 'DATA', values: ['MongoDB', 'MongoDB Atlas', 'pdf-parse', 'Structured JSON'], caption: 'Document parsing, data persistence, and dependable data shapes.' },
     tools: { title: 'TOOLS & FUNDAMENTALS', values: ['Git', 'GitHub', 'GitHub Actions', 'Postman', 'Vercel', 'DSA', 'OOP', 'DBMS', 'Computer Networks'], caption: 'The everyday tools and computer-science foundations behind the builds.' }
   };
-  function showSkill(key) { const data = skills[key]; if (!data) return; $$('.skill-node').forEach((node) => { const active = node.dataset.skill === key; node.classList.toggle('active', active); node.setAttribute('aria-pressed', String(active)); }); $('#skill-category').textContent = data.title; $('#skill-caption').textContent = data.caption; $('#skill-list').replaceChildren(...data.values.map((value) => { const tag = document.createElement('span'); tag.textContent = value; return tag; })); }
+  function showSkill(key) {
+    const data = skills[key]; if (!data) return;
+    $$('.skill-node').forEach((node) => { const active = node.dataset.skill === key; node.classList.toggle('active', active); node.setAttribute('aria-pressed', String(active)); });
+    $('#skill-category').textContent = data.title;
+    const caption = $('#skill-caption'); caption.textContent = data.caption;
+    const tags = data.values.map((value) => { const tag = document.createElement('span'); tag.textContent = value; return tag; });
+    $('#skill-list').replaceChildren(...tags);
+    if (!reducedMotion) gsap.fromTo(tags, { autoAlpha: 0, y: 12, rotationX: -10, transformPerspective: 700 }, { autoAlpha: 1, y: 0, rotationX: 0, duration: .42, stagger: .045, ease: 'back.out(1.35)', clearProps: 'transform' });
+  }
   $$('.skill-node').forEach((node) => node.addEventListener('click', () => showSkill(node.dataset.skill)));
   showSkill('ai');
 
@@ -162,21 +258,24 @@
     hello: 'Hello there! You found the little terminal. Type `help` for a few more tricks.',
     '42': 'A fine answer. An even better question: what shall we build next?'
   };
-  function addOutput(content, className = '') { const line = document.createElement('p'); line.className = className; line.textContent = content; output.append(line); output.scrollTop = output.scrollHeight; }
+  function addOutput(content, className = '') {
+    const line = document.createElement('p'); line.className = className;
+    if (!reducedMotion) { line.textContent = ''; output.append(line); gsap.to(line, { duration: Math.min(1.15, Math.max(.28, content.length * .012)), ease: 'none', text: { value: content, delimiter: '' }, onUpdate: () => { output.scrollTop = output.scrollHeight; } }); }
+    else { line.textContent = content; output.append(line); }
+    output.scrollTop = output.scrollHeight;
+  }
   terminal.addEventListener('submit', (event) => { event.preventDefault(); const command = terminalInput.value.trim().toLowerCase(); if (!command) return; history.push(command); historyIndex = history.length; addOutput(`naman@portfolio $ ${command}`, 'terminal-echo'); terminalInput.value = ''; if (command === 'clear') { output.replaceChildren(); return; } const answer = commands[command]; if (!answer) { addOutput(`No command called “${command}”. Try help.`, 'terminal-error'); return; } addOutput(answer); if (command === 'github') window.open(`https://github.com/${githubName}`, '_blank', 'noopener'); if (command === 'resume') window.open('https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', '_blank', 'noopener'); if (command === 'contact') location.hash = 'contact'; });
   terminalInput.addEventListener('keydown', (event) => { if (event.key === 'ArrowUp') { event.preventDefault(); if (historyIndex > 0) terminalInput.value = history[--historyIndex]; } if (event.key === 'ArrowDown') { event.preventDefault(); terminalInput.value = history[++historyIndex] || ''; } });
   $('#clear-console').addEventListener('click', () => output.replaceChildren());
 
   // Command palette + recruiter view.
   const backdrop = $('#command-backdrop'), commandInput = $('#command-input'), commandResults = $('#command-results');
-  const actions = [['About', '#about', 'Section'], ['Projects', '#projects', 'Section'], ['Skills', '#skills', 'Section'], ['Experience & education', '#journey', 'Section'], ['GitHub activity', '#activity', 'Section'], ['Developer console', '#console', 'Section'], ['Contact', '#contact', 'Section'], ['Recruiter view', 'recruiter', 'Toggle'], ['Portfolio FAQ', 'faq', 'Open'], ['Resume', 'https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', 'External'], ['GitHub', `https://github.com/${githubName}`, 'External']];
+  const actions = [['About', '#about', 'Section'], ['Projects', '#projects', 'Section'], ['Skills', '#skills', 'Section'], ['Experience & education', '#journey', 'Section'], ['GitHub activity', '#activity', 'Section'], ['Developer console', '#console', 'Section'], ['Contact', '#contact', 'Section'], ['Resume', 'https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', 'External'], ['GitHub', `https://github.com/${githubName}`, 'External']];
   let selectedAction = 0;
   function drawActions(filter = '') { const filtered = actions.filter(([name, , kind]) => `${name} ${kind}`.toLowerCase().includes(filter.toLowerCase())); commandResults.replaceChildren(...filtered.map(([name, target, kind], index) => { const button = document.createElement('button'); button.className = `command-option${index === selectedAction ? ' selected' : ''}`; const label = document.createElement('span'); label.textContent = name; const type = document.createElement('span'); type.textContent = kind; button.append(label, type); button.addEventListener('click', () => chooseAction(target)); return button; })); }
   function openPalette() { backdrop.hidden = false; commandInput.value = ''; selectedAction = 0; drawActions(); commandInput.focus(); }
-  function closePalette() { backdrop.hidden = true; $('.palette-open').focus(); }
-  function toggleRecruiter() { document.body.classList.toggle('recruiter-mode'); const on = document.body.classList.contains('recruiter-mode'); $('.recruiter-toggle').setAttribute('aria-pressed', String(on)); showToast(on ? 'Recruiter view enabled' : 'Recruiter view disabled'); }
-  function chooseAction(target) { closePalette(); if (target === 'recruiter') toggleRecruiter(); else if (target === 'faq') openFaq(); else if (target.startsWith('http')) window.open(target, '_blank', 'noopener'); else location.hash = target; }
-  $('.palette-open').addEventListener('click', openPalette); $('.recruiter-toggle').addEventListener('click', toggleRecruiter);
+  function closePalette() { backdrop.hidden = true; $('.palette-open')?.focus(); }
+  function chooseAction(target) { closePalette(); if (target.startsWith('http')) window.open(target, '_blank', 'noopener'); else location.hash = target; }
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closePalette(); });
   commandInput.addEventListener('input', () => { selectedAction = 0; drawActions(commandInput.value); });
   commandInput.addEventListener('keydown', (event) => { const options = $$('.command-option'); if (event.key === 'Escape') closePalette(); if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); selectedAction = (selectedAction + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length; drawActions(commandInput.value); } if (event.key === 'Enter') options[selectedAction]?.click(); });
@@ -184,8 +283,8 @@
 
   // Deterministic FAQ grounded in resume and existing project data.
   const faqPanel = $('#ask-panel');
-  function openFaq() { faqPanel.hidden = false; $('#ask-input').focus(); }
-  function closeFaq() { faqPanel.hidden = true; $('.ask-button').focus(); }
+  function openFaq() { faqPanel.hidden = false; $('.ask-button').setAttribute('aria-expanded', 'true'); $('#ask-input').focus(); }
+  function closeFaq() { faqPanel.hidden = true; $('.ask-button').setAttribute('aria-expanded', 'false'); $('.ask-button').focus(); }
   $('.ask-button').addEventListener('click', openFaq); $('.ask-close').addEventListener('click', closeFaq);
   const faqAnswers = [
     [/project|built|work/i, 'Projects include NamAI Career Copilot, Designify AI, Intervo AI, ChatNova, Crop Yield Prediction, Smart Finance Dashboard, and Income Tax Calculator. The cards open into detailed case studies.'],

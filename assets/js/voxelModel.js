@@ -1,3 +1,4 @@
+import { compact } from './mode.js';
 import { gsap } from 'gsap';
 
 const shapes = {
@@ -86,7 +87,7 @@ export function createVoxelModel(canvas) {
   let blocks = build(name);
   let drag;
   let visible = false;
-  let spinning = !reduced.matches;
+  let spinning = !reduced.matches && !compact();
   let clock = 0;
   let burstTime = 0;
   let nextBurst = 5;
@@ -181,7 +182,7 @@ export function createVoxelModel(canvas) {
       canvas.setAttribute('aria-label', `3D pixel ${name}. Drag or use arrow keys to rotate. Enter changes shape.`);
       draw();
     };
-    if (reduced.matches) return swap();
+    if (compact() || reduced.matches) return swap();
     transition = gsap.timeline({ onUpdate: draw })
       .to(pose, { spread: .16, yaw: '+=1.25', duration: .23, ease: 'power2.in' })
       .call(swap)
@@ -190,7 +191,7 @@ export function createVoxelModel(canvas) {
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
   observer.observe(canvas);
   document.addEventListener('visibilitychange', sync);
-  const onMotionChange = () => spin(!reduced.matches);
+  const onMotionChange = () => spin(!reduced.matches && !compact());
   reduced.addEventListener('change', onMotionChange);
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -221,7 +222,9 @@ export function createVoxelModel(canvas) {
     }
   });
   draw();
+  document.addEventListener('portfolio:mode', onMotionChange);
   import.meta.hot?.dispose(() => {
+    document.removeEventListener('portfolio:mode', onMotionChange);
     transition?.kill();
     observer.disconnect();
     document.removeEventListener('visibilitychange', sync);

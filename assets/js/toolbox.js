@@ -1,3 +1,5 @@
+import { compact } from './mode.js';
+import { projects } from '../../src/data/projects';
 import { gsap } from 'gsap';
 import './toolbox.css';
 
@@ -64,7 +66,7 @@ export function mountToolbox(root, groups) {
         <button type="button" aria-label="Next category">→</button>
       </div>
       <div id="tool-detail" aria-live="polite" aria-atomic="true">
-        <h3></h3><p></p><ul></ul>
+        <h3></h3><p></p><ul></ul><div class="proof"></div>
       </div>
     </div>`;
   const stage = root.querySelector('.tool-stage');
@@ -78,7 +80,7 @@ export function mountToolbox(root, groups) {
   const count = groups.length;
   const wrap = gsap.utils.wrap(0, count);
   let active = -1;
-  let playing = !media.matches;
+  let playing = !media.matches && !compact();
   let inView = false;
   let time = 0;
   let drag;
@@ -103,7 +105,7 @@ export function mountToolbox(root, groups) {
   }
   function select(step) {
     const index = wrap(step);
-    const motion = playing || !media.matches;
+    const motion = playing || !media.matches && !compact();
     gsap.killTweensOf(position);
     if (motion) {
       gsap.to(position, { step, duration: .72, ease: 'power3.out', onUpdate: paint });
@@ -125,6 +127,14 @@ export function mountToolbox(root, groups) {
       return item;
     });
     detail.querySelector('ul').replaceChildren(...tags);
+    const examples = [['namai','designify'], ['designify','routeguard'], ['routeguard','namai','designify'], ['designify','namai'], ['routeguard']][index];
+    detail.querySelector('.proof').replaceChildren(...examples.map(id => {
+      const project = projects.find(item => item.art === id);
+      const link = document.createElement('a');
+      link.href = '#case/' + id;
+      link.textContent = project.name + ' ↗';
+      return link;
+    }));
     if (motion) {
       reveal = gsap.fromTo(tags, { opacity: 0, rotationX: -55, y: 12 }, {
         opacity: 1, rotationX: 0, y: 0, duration: .4, stagger: .035, ease: 'power3.out',
@@ -151,6 +161,7 @@ export function mountToolbox(root, groups) {
   stage.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
+    gsap.killTweensOf(position);
     drag = { id: event.pointerId, x: event.clientX, start: position.step, pitch: stage.clientWidth * .28 };
   });
   stage.addEventListener('pointermove', event => {
@@ -169,6 +180,7 @@ export function mountToolbox(root, groups) {
     if (drag?.id !== event.pointerId) return;
     drag = null;
     if (suppressClick) select(Math.round(position.step));
+    else choose(active);
   }
   stage.addEventListener('pointerleave', event => {
     if (!stage.hasPointerCapture(event.pointerId)) release(event);
@@ -183,11 +195,13 @@ export function mountToolbox(root, groups) {
   observer.observe(stage);
   document.addEventListener('visibilitychange', syncPlayback);
   function resetMotion() {
-    playing = !media.matches;
+    playing = !media.matches && !compact();
     syncPlayback();
   }
   media.addEventListener('change', resetMotion);
+  document.addEventListener('portfolio:mode', resetMotion);
   import.meta.hot?.dispose(() => {
+    document.removeEventListener('portfolio:mode', resetMotion);
     observer.disconnect();
     gsap.ticker.remove(tick);
     gsap.killTweensOf(position);

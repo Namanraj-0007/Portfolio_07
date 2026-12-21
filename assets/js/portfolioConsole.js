@@ -1,3 +1,4 @@
+import { compact } from './mode.js';
 import { gsap } from 'gsap';
 import { createVoxelModel } from './voxelModel.js';
 import './portfolioConsole.css';
@@ -17,7 +18,7 @@ export function mountConsole({ projects, skills, githubName }) {
     line.className = className;
     log.append(line);
     if (log.childElementCount > 100) log.firstElementChild.remove();
-    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (!compact() && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       gsap.from(line, { y: 6, opacity: 0, duration: .2, clearProps: 'transform,opacity' });
     }
     log.scrollTop = log.scrollHeight;
@@ -35,7 +36,7 @@ export function mountConsole({ projects, skills, githubName }) {
   const actions = new Map([
     ['hello', () => print('Hello! Try spin, then drag the model to take over.')],
     ['help', () => {
-      print('Explore   whoami · skills · education · projects · open 1');
+      print('Explore   whoami · skills · education · projects · open namai');
       print('Links     github · resume · contact');
       print('3D        ' + model.names.join(' · ') + ' · burst · spin · stop');
       print('Use ↑ ↓ for history. Type clear to start over.', 'terminal-tip');
@@ -44,7 +45,7 @@ export function mountConsole({ projects, skills, githubName }) {
     ['education', () => print('B.Tech in Computer Science & Engineering, VIT Bhopal (2022–2026). CGPA 8.2/10. NPTEL Silver Medal in Cloud Computing.')],
     ['skills', () => Object.values(skills).forEach(group => print(group.title + '  /  ' + group.values.join(' · ')))],
     ['projects', () => {
-      print('Choose a project or type open 1.', 'terminal-tip');
+      print('Choose a project or type open namai.', 'terminal-tip');
       projects.forEach((project, index) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -56,7 +57,7 @@ export function mountConsole({ projects, skills, githubName }) {
       log.scrollTop = log.scrollHeight;
     }],
     ['github', () => window.open(`https://github.com/${githubName}`, '_blank', 'noopener')],
-    ['resume', () => window.open('https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', '_blank', 'noopener')],
+    ['resume', () => document.querySelector('#resume').click()],
     ['contact', () => { location.hash = 'contact'; }],
     ['sudo hire-naman', () => { model.change('heart'); print('Access granted. Type contact to get in touch.'); }],
     ['42', () => { model.change('bolt'); print('The answer to life, the universe, and everything.'); }],
@@ -76,9 +77,9 @@ export function mountConsole({ projects, skills, githubName }) {
     cursor = history.length;
     draft = '';
     print('~ $ ' + command, 'terminal-echo');
-    const open = /^open (\d+)$/.exec(command);
+    const open = /^open (.+)$/.exec(command);
     if (open) {
-      const project = projects[Number(open[1]) - 1];
+      const project = projects[Number(open[1]) - 1] || projects.find(p => p.art === open[1] || p.name.toLowerCase() === open[1]);
       if (project) openProject(project);
       else print(`Choose a project from 1 to ${projects.length}.`, 'terminal-error');
     } else if (actions.has(command)) actions.get(command)();

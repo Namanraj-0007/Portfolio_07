@@ -1,3 +1,5 @@
+import { showStudy } from './studies.js';
+import { compact } from './mode.js';
 import { gsap } from 'gsap';
 import { mountToolbox } from './toolbox.js';
 import { watchGithub } from './githubSync.js';
@@ -7,56 +9,34 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { Flip } from 'gsap/Flip';
 import { Observer } from 'gsap/Observer';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { mountConsole } from './portfolioConsole.js';
 import { mountContact } from './contact.js';
 
 window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlugin, ScrambleTextPlugin);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlugin);
 
 (() => {
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => compact() || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const githubName = 'Namanraj-0007';
 
-  // Scroll-driven 3D section navigator.
-  const sectionNavigator = $('.section-navigator');
-  if (sectionNavigator) {
-    const navLinks = $$('.section-rail-link', sectionNavigator);
-    const currentIndex = $('.section-nav-index', sectionNavigator);
-    const currentTitle = $('.section-nav-title', sectionNavigator);
-    let activeSection = 'home';
-    function activateSection(id) {
-      const link = navLinks.find((item) => item.hash === `#${id}`);
-      if (!link || activeSection === id) return;
-      activeSection = id;
-      navLinks.forEach((item) => {
-        const active = item === link;
-        item.classList.toggle('is-active', active);
-        if (active) item.setAttribute('aria-current', 'location');
-        else item.removeAttribute('aria-current');
-      });
-      currentIndex.textContent = `${String(navLinks.indexOf(link) + 1).padStart(2, '0')} / ${String(navLinks.length).padStart(2, '0')}`;
-      currentTitle.textContent = link.getAttribute('aria-label');
-      if (!reducedMotion) gsap.fromTo(currentTitle, { rotationX: -58, y: 9, autoAlpha: .35, transformPerspective: 700 }, { rotationX: 0, y: 0, autoAlpha: 1, duration: .42, ease: 'back.out(1.45)', overwrite: true, clearProps: 'transform' });
+  function settleMotion() {
+    if (reducedMotion()) {
+      gsap.killTweensOf(window);
+      ScrollTrigger.getAll().forEach(trigger => trigger.animation?.progress(1).kill());
+      setOrbitOpen(false);
     }
-    navLinks.forEach((link) => link.addEventListener('click', () => activateSection(link.hash.slice(1))));
-    navLinks.forEach((link) => {
-      const section = $(link.hash);
-      if (!section) return;
-      ScrollTrigger.create({ trigger: section, start: 'top 54%', end: 'bottom 46%', onEnter: () => activateSection(section.id), onEnterBack: () => activateSection(section.id) });
-    });
-    ScrollTrigger.refresh();
   }
+  document.addEventListener('portfolio:mode', settleMotion);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', settleMotion);
 
   // Expanding case studies use native dialog behavior for keyboard and screen-reader support.
   const dialog = $('#project-dialog');
   const projectCard = () => $(`.project-card[data-project="${dialog.dataset.project}"]`);
   let projectTrigger;
-  const projectMotion = matchMedia('(prefers-reduced-motion: no-preference)');
   let projectTransition;
   let closing = false;
   function openProject(project) {
@@ -67,21 +47,21 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     artwork.classList.add('logo-stage');
     const logo = new Image();
     logo.alt = '';
-    logo.src = projectLogos[project.art];
+    if (!project.screen) logo.src = projectLogos[project.art];
     artwork.replaceChildren(logo);
     $('#dialog-kicker').textContent = `${project.number} / ${project.category}`;
     $('#dialog-title').textContent = project.name;
     $('#dialog-description').textContent = project.description;
     $('#dialog-stack').replaceChildren(...project.stack.map((item) => { const tag = document.createElement('span'); tag.textContent = item; return tag; }));
-    $('#dialog-architecture').textContent = `${project.architecture} ${project.challenge ? `Solution: ${project.challenge}` : ''}`;
     const actions = $('#dialog-actions'); actions.replaceChildren();
     if (project.live) { const link = document.createElement('a'); link.href = project.live; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Open live demo ↗'; actions.append(link); }
     if (project.code) { const link = document.createElement('a'); link.href = project.code; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'View source ↗'; actions.append(link); }
     if (!project.live && !project.code) { const text = document.createElement('span'); text.className = 'no-link'; text.textContent = 'Public links not listed'; actions.append(text); }
+    showStudy(project, artwork, $('#dialog-architecture'), actions);
     dialog.showModal();
     dialog.scrollTop = 0;
     const card = projectCard();
-    if (projectMotion.matches && card && !projectTrigger?.closest('#console')) {
+    if (!reducedMotion() && card && card.getBoundingClientRect().top < innerHeight && card.getBoundingClientRect().bottom > 0 && !projectTrigger?.closest('#console')) {
       const origin = Flip.fit(dialog, card, { scale: true, getVars: true });
       projectTransition = gsap.timeline()
         .from(dialog, { ...origin, opacity: .35, duration: .54, ease: 'power3.inOut', clearProps: 'transform,opacity' })
@@ -96,7 +76,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     projectTransition?.progress(1);
     const card = projectCard();
     const bounds = card?.getBoundingClientRect();
-    if (!projectMotion.matches || !bounds || bounds.bottom < 0 || bounds.top > innerHeight) {
+    if (reducedMotion() || !bounds || bounds.bottom < 0 || bounds.top > innerHeight) {
       dialog.close();
       return;
     }
@@ -114,11 +94,35 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     projectTransition = null;
     closing = false;
     gsap.set(dialog, { clearProps: 'transform,opacity' });
-    const target = projectTrigger?.closest('#console') ? projectTrigger : projectCard();
+    $('#dialog-art video')?.pause();
+    if (location.hash.startsWith('#case/')) {
+      if (history.state?.caseStudy) history.back();
+      else history.replaceState(null, '', '#projects');
+    }
+    const target = projectTrigger === document.body ? projectCard() : projectTrigger;
     target?.focus({ preventScroll: true });
     projectTrigger = null;
   });
-  document.addEventListener('portfolio:open-project', (event) => { const project = event.detail; if (!project) return; dialog.dataset.project = project.number; openProject(project); });
+  function route() {
+    const project = projects.find(p => location.hash === '#case/' + p.art);
+    if (!project) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    dialog.dataset.project = project.number;
+    openProject(project);
+  }
+  document.addEventListener('portfolio:open-project', ({detail}) => {
+    history.pushState({ caseStudy: true }, '', '#case/' + detail.art);
+    route();
+  });
+  window.addEventListener('hashchange', route);
+  if (location.hash.startsWith('#case/')) {
+    window.addEventListener('load', () => {
+      $('#projects').scrollIntoView({behavior:'instant'});
+      route();
+    }, {once:true});
+  }
 
   // The portrait opens the radial section map; motion is kept gentle and pointer driven.
   const hero = $('.hero'); const portrait = $('.hero-portrait');
@@ -132,11 +136,11 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     orbitNav.setAttribute('aria-hidden', String(!open));
     heroGestureObserver?.kill(); heroGestureObserver = null;
     orbitSparkTween?.kill(); orbitSparkTween = null;
-    if (open && !reducedMotion) {
+    if (open && !reducedMotion()) {
       heroGestureObserver = Observer.create({ target: hero, type: 'wheel,touch', tolerance: 35, preventDefault: false, onDown: () => setOrbitOpen(false), onUp: () => setOrbitOpen(false) });
       if (orbitSpark) {
         gsap.set(orbitSpark, { autoAlpha: 1 });
-        orbitSparkTween = gsap.to(orbitSpark, { duration: 2.4, repeat: -1, ease: 'none', motionPath: { path: $('.orbit-lines path'), align: $('.orbit-lines path'), alignOrigin: [.5, .5] } });
+        orbitSparkTween = gsap.to(orbitSpark, { duration: 2.4, repeat: -1, ease: 'none', motionPath: { path: $('.orbit-lines > path'), align: $('.orbit-lines > path'), alignOrigin: [.5, .5] } });
       }
     } else if (orbitSpark) gsap.set(orbitSpark, { autoAlpha: 0 });
   }
@@ -152,14 +156,23 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
 
   document.addEventListener('click', (event) => {
     const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+    if (anchor?.hash.startsWith('#case/') && !event.metaKey && !event.ctrlKey) {
+      const detail = projects.find(p => anchor.hash === '#case/' + p.art);
+      if (!detail) return;
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent('portfolio:open-project', { detail }));
+      return;
+    }
     if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = document.getElementById(anchor.getAttribute('href').slice(1));
     if (!target) return;
     event.preventDefault();
     history.pushState(null, '', `#${target.id}`);
     if (hero.classList.contains('nav-open')) setOrbitOpen(false);
-    if (reducedMotion) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-    else gsap.to(window, { duration: .85, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: target, offsetY: 78, autoKill: true } });
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
+    if (reducedMotion()) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else gsap.to(window, { duration: .85, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: target, autoKill: true } });
   });
 
   // Persistent whole-site day/night switch, defaulting to the cinematic night scene.
@@ -173,66 +186,44 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     try { localStorage.setItem('namandip-portfolio-theme', day ? 'day' : 'night'); } catch { /* Theme still works for this visit. */ }
   }
   applyTheme(document.documentElement.dataset.theme || 'night');
-  let themeAnimating = false;
+
   themeToggle.addEventListener('click', () => {
-    if (themeAnimating) return;
+
     const nextTheme = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';
-    const heroText = $$('.hero-copy > *').concat($('.hero-title'), $('.moon'));
-    if (reducedMotion || !window.gsap) { applyTheme(nextTheme); return; }
-    themeAnimating = true;
-    const themeTargets = $$('.site-header,.section-label,.section h2,.fact-card,.journey-card,.github-board,.contact-form,.project-card,.about-highlights>div');
-    const themeState = Flip.getState(themeTargets);
-    gsap.to(heroText, { opacity: 0, y: -9, duration: .18, stagger: .025, ease: 'power2.in', onComplete: () => {
-      const switchTl = gsap.timeline({ onComplete: () => { themeAnimating = false; } });
-      switchTl.to(themeToggle, { scale: .78, rotationY: 88, rotationZ: -20, duration: .22, ease: 'power2.in' })
-        .add(() => {
-          applyTheme(nextTheme);
-          Flip.from(themeState, { duration: .6, ease: 'power2.inOut', stagger: .008, absolute: false, fade: true });
-        })
-        .to(themeToggle, { scale: 1, rotationY: 360, rotationZ: 0, duration: .58, ease: 'back.out(1.7)', clearProps: 'transform' });
-      gsap.fromTo(heroText, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .52, stagger: .035, ease: 'power3.out', clearProps: 'opacity,transform' });
-    }});
+    applyTheme(nextTheme);
+    if (!reducedMotion()) gsap.fromTo(themeToggle, {scale:.75}, {scale:1,duration:.45,overwrite:true,clearProps:'scale'});
   });
 
-  if (!reducedMotion && window.gsap) {
-    gsap.fromTo($$('.hero-copy > *'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .75, stagger: .09, delay: .18, ease: 'power3.out', clearProps: 'opacity,transform' });
+  if (!reducedMotion()) {
+    gsap.fromTo($$('.intro > :not(h1)'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .75, stagger: .09, delay: .18, ease: 'power3.out', clearProps: 'opacity,transform' });
     const heroTitle = $('.hero-title');
     gsap.fromTo(heroTitle, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: 1.1, delay: .12, ease: 'power2.out', clearProps: 'opacity,transform' });
-    gsap.to(heroTitle, { duration: 1.15, delay: .14, ease: 'none', scrambleText: { text: heroTitle.dataset.text, chars: 'upperCase', speed: .42, revealDelay: .12 } });
     $$('.section:not(#about) > .section-label').forEach((label) => gsap.fromTo(label,
       { autoAlpha: 0, x: -20, scale: .97 },
       { autoAlpha: 1, x: 0, scale: 1, duration: .68, ease: 'power3.out', clearProps: 'transform',
         scrollTrigger: { trigger: label, start: 'top 90%', once: true } }
     ));
-    $$('.section:not(#about) .section-heading,.skill-constellation,.skill-description,.journey-card,.github-board,.terminal,.contact-copy,.contact-form').forEach((block) => gsap.fromTo(block,
-      { autoAlpha: 0, y: 34, rotationX: -5, transformPerspective: 1000, transformOrigin: 'center bottom' },
-      { autoAlpha: 1, y: 0, rotationX: 0, duration: .75, ease: 'power3.out', clearProps: 'transform',
+    $$('.section:not(#about) .section-heading,.journey-card,.github-board,.terminal,.contact-copy,.contact-form').forEach((block) => gsap.fromTo(block,
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: .55, ease: 'power3.out', clearProps: 'transform',
         scrollTrigger: { trigger: block, start: 'top 86%', once: true } }
     ));
   }
 
   // Let the portrait lean toward the pointer without changing its click target or orbit action.
-  if (!reducedMotion && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     gsap.set(portrait, { '--portrait-shift-x': '0px' });
     const shiftPortrait = gsap.quickTo(portrait, '--portrait-shift-x', { duration: .32, ease: 'power3.out' });
     hero.addEventListener('pointermove', (event) => {
+      if (reducedMotion()) return;
       const rect = hero.getBoundingClientRect();
       const x = Math.max(-.5, Math.min(.5, (event.clientX - rect.left) / rect.width - .5));
-      const y = (event.clientY - rect.top) / rect.height - .5;
-      shiftPortrait(x * 30);
-      portrait.style.setProperty('--portrait-tilt-y', `${x * 9}deg`);
-      const name = $('.hero-title');
-      name.style.setProperty('--name-tilt-x', `${-y * 3.5}deg`);
-      name.style.setProperty('--name-tilt-y', `${x * 4.5}deg`);
-      name.classList.add('is-hovered');
+      shiftPortrait(x * 14);
+      portrait.style.setProperty('--portrait-tilt-y', `${x * 5}deg`);
     }, { passive: true });
     hero.addEventListener('pointerleave', () => {
       shiftPortrait(0);
       portrait.style.removeProperty('--portrait-tilt-y');
-      const name = $('.hero-title');
-      name.style.removeProperty('--name-tilt-x');
-      name.style.removeProperty('--name-tilt-y');
-      name.classList.remove('is-hovered');
     });
   }
 
@@ -240,7 +231,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
   const progress = $('.scroll-progress'), backTop = $('.back-top');
   function updateScroll() { const max = document.documentElement.scrollHeight - innerHeight; progress.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`; backTop.classList.toggle('visible', scrollY > 500); }
   addEventListener('scroll', updateScroll, { passive: true }); updateScroll();
-  backTop.addEventListener('click', () => reducedMotion ? scrollTo({ top: 0, behavior: 'instant' }) : gsap.to(window, { duration: .9, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: 0, autoKill: true } }));
+  backTop.addEventListener('click', () => reducedMotion() ? scrollTo({ top: 0, behavior: 'instant' }) : gsap.to(window, { duration: .9, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: 0, autoKill: true } }));
 
   // Skill constellation.
   const skills = {
@@ -257,34 +248,107 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
 
   // Command palette + recruiter view.
   const backdrop = $('#command-backdrop'), commandInput = $('#command-input'), commandResults = $('#command-results');
-  const actions = [['About', '#about', 'Section'], ['Projects', '#projects', 'Section'], ['Skills', '#skills', 'Section'], ['Experience & education', '#journey', 'Section'], ['GitHub activity', '#activity', 'Section'], ['Developer console', '#console', 'Section'], ['Contact', '#contact', 'Section'], ['Resume', 'https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', 'External'], ['GitHub', `https://github.com/${githubName}`, 'External']];
-  let selectedAction = 0;
-  function drawActions(filter = '') { const filtered = actions.filter(([name, , kind]) => `${name} ${kind}`.toLowerCase().includes(filter.toLowerCase())); commandResults.replaceChildren(...filtered.map(([name, target, kind], index) => { const button = document.createElement('button'); button.className = `command-option${index === selectedAction ? ' selected' : ''}`; const label = document.createElement('span'); label.textContent = name; const type = document.createElement('span'); type.textContent = kind; button.append(label, type); button.addEventListener('click', () => chooseAction(target)); return button; })); }
-  function openPalette() { backdrop.hidden = false; commandInput.value = ''; selectedAction = 0; drawActions(); commandInput.focus(); }
-  function closePalette() { backdrop.hidden = true; $('.palette-open')?.focus(); }
-  function chooseAction(target) { closePalette(); if (target.startsWith('http')) window.open(target, '_blank', 'noopener'); else location.hash = target; }
-  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closePalette(); });
-  commandInput.addEventListener('input', () => { selectedAction = 0; drawActions(commandInput.value); });
-  commandInput.addEventListener('keydown', (event) => { const options = $$('.command-option'); if (event.key === 'Escape') closePalette(); if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); selectedAction = (selectedAction + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length; drawActions(commandInput.value); } if (event.key === 'Enter') options[selectedAction]?.click(); });
-  addEventListener('keydown', (event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openPalette(); } if (event.key === 'Escape' && !backdrop.hidden) closePalette(); });
+  const actions = [['About', '#about', 'Section'], ['Projects', '#projects', 'Section'], ['Skills', '#skills', 'Section'], ['Experience & education', '#journey', 'Section'], ['GitHub activity', '#activity', 'Section'], ['Developer console', '#console', 'Section'], ['Contact', '#contact', 'Section'], ['Resume download', 'resume', 'PDF'], ['GitHub', 'https://github.com/' + githubName, 'External'],
+    ['Recruiter mode', 'recruit', 'Toggle'], ['Day / night', 'theme-toggle', 'Toggle'], ['Ask Naman','ask','FAQ'],
+    ...projects.map(p => [p.name,p.art,'Case study',p.stack.join(' ')])];
+  let selected = 0;
+  function drawActions() {
+    const term = commandInput.value.toLowerCase().trim();
+    const matches = actions.filter(row => row.join(' ').toLowerCase().includes(term));
+    commandResults.replaceChildren(...matches.map(([name,target,kind],index) => {
+      const button = document.createElement('button');
+      button.className = 'command-option' + (index === selected ? ' selected' : '');
+      const label = document.createElement('span');
+      label.textContent = name;
+      const type = document.createElement('span');
+      type.textContent = kind;
+      button.append(label,type);
+      button.onclick = () => {
+        backdrop.close();
+        if (target.startsWith('http')) window.open(target,'_blank','noopener');
+        else if (target.startsWith('#')) {
+          history.pushState(null,'',target);
+          $(target).scrollIntoView({behavior:reducedMotion() ? 'instant' : 'smooth'});
+        } else if (kind === 'Case study') {
+          document.dispatchEvent(new CustomEvent('portfolio:open-project',{detail:projects.find(p => p.art === target)}));
+        } else if (target === 'ask') openFaq();
+        else document.getElementById(target).click();
+      };
+      return button;
+    }));
+    if (!matches.length) commandResults.textContent = 'No matches';
+    $('.selected',commandResults)?.scrollIntoView({block:'nearest'});
+  }
+  function openPalette() {
+    if (dialog.open) return;
+    setOrbitOpen(false);
+    backdrop.showModal();
+    selected = 0;
+    commandInput.value = '';
+    drawActions();
+    commandInput.focus();
+  }
+  $('.palette-open').onclick = openPalette;
+  backdrop.onclick = event => { if (event.target === backdrop) backdrop.close(); };
+  commandInput.oninput = () => { selected = 0; drawActions(); };
+  commandInput.onkeydown = event => {
+    const options = $$('.command-option');
+    if (!options.length) return;
+    if (event.key === 'Enter') { event.preventDefault(); options[selected].click(); }
+    if (['ArrowDown','ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      drawActions();
+    }
+  };
+  addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      backdrop.open ? backdrop.close() : openPalette();
+    }
+    if (event.key === 'Escape' && !faqPanel.hidden && !document.querySelector('dialog[open]')) closeFaq();
+  });
 
   // Deterministic FAQ grounded in resume and existing project data.
   const faqPanel = $('#ask-panel');
   function openFaq() { faqPanel.hidden = false; $('.ask-button').setAttribute('aria-expanded', 'true'); $('#ask-input').focus(); }
   function closeFaq() { faqPanel.hidden = true; $('.ask-button').setAttribute('aria-expanded', 'false'); $('.ask-button').focus(); }
-  $('.ask-button').addEventListener('click', openFaq); $('.ask-close').addEventListener('click', closeFaq);
+  $('.ask-button').addEventListener('click', () => faqPanel.hidden ? openFaq() : closeFaq()); $('.ask-close').addEventListener('click', closeFaq);
   const faqAnswers = [
-    [/project|built|work/i, `Projects include ${new Intl.ListFormat('en').format(projects.map(project => project.name))}. The cards open into detailed case studies.`],
+    ...projects.map(p => [new RegExp(p.art, 'i'), p.description + ' Stack — ' + p.stack.join(', ')]),
+    [/project|built/i, `Projects include ${new Intl.ListFormat('en').format(projects.map(project => project.name))}. The cards open into detailed case studies.`],
     [/skill|stack|technology|tech/i, 'The resume lists Python, React, Next.js, TypeScript, FastAPI, Node.js, Express, MongoDB Atlas, Gemini API, Groq API, LangChain, and GitHub Actions.'],
     [/education|degree|college|university/i, 'Namandip completed a B.Tech in Computer Science & Engineering at VIT Bhopal in 2026, with a CGPA of 8.2/10.'],
-    [/experience|job|freelance/i, 'Namandip worked as a Freelance Software Developer from March to September 2026 and develops and administers systems for The Spirit FiveM roleplay server.'],
-    [/available|opportunity|hire|contact/i, 'Namandip is open to opportunities. Use the Send Query form or email namandraj0007@gmail.com.'],
+    [/experience|job|freelance|work/i, 'Namandip worked as a Freelance Software Developer from March to September 2026 and develops and administers systems for The Spirit FiveM roleplay server.'],
+    [/available|opportunity|hire|contact/i, 'Namandip is open to opportunities. Use the contact form or email namandraj0007@gmail.com.'],
     [/resume|cv/i, 'The resume link is available in the hero section and profile.'],
     [/who|name|about/i, 'Namandip Raj is a Generative AI Developer specializing in Python and full-stack development, based in Noida, India.']
   ];
-  $('#ask-form').addEventListener('submit', (event) => { event.preventDefault(); const field = $('#ask-input'); const question = field.value.trim(); if (!question) return; const q = document.createElement('p'); q.className = 'question'; q.textContent = question; $('#ask-messages').append(q); field.value = ''; const match = faqAnswers.find(([pattern]) => pattern.test(question)); const a = document.createElement('p'); a.className = 'answer'; a.textContent = match ? match[1] : 'I can answer questions about my projects, skills, education, experience, resume, and availability.'; $('#ask-messages').append(a); $('#ask-messages').scrollTop = $('#ask-messages').scrollHeight; });
+  $('#ask-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const field = $('#ask-input');
+    const question = field.value.trim();
+    if (!question) return;
+    const log = $('#ask-messages');
+    const prompt = document.createElement('p');
+    prompt.className = 'question';
+    prompt.textContent = question;
+    field.value = '';
+    const match = faqAnswers.find(([pattern]) => pattern.test(question));
+    const answer = document.createElement('p');
+    answer.className = 'answer';
+    answer.textContent = match?.[1] || 'Try asking about NamAI, Designify, RouteGuard, education or work experience.';
+    const project = projects.find(p => question.toLowerCase().includes(p.art));
+    if (project || /resume|cv/i.test(question)) {
+      const link = document.createElement('a');
+      link.href = project ? '#case/' + project.art : $('#resume').href;
+      if (!project) link.download = '';
+      link.textContent = project ? 'Read case study ↗' : 'Download resume ↓';
+      answer.append(link);
+    }
+    log.append(prompt, answer);
+    log.scrollTop = log.scrollHeight;
+  });
 
   mountContact();
-
-  document.addEventListener('visibilitychange', () => { document.title = document.visibilityState === 'visible' ? 'Namandip Raj — Portfolio' : 'Come back soon — Naman'; });
 })();

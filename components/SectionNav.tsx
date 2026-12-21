@@ -26,13 +26,13 @@ export default function SectionNav() {
         frame = 0;
         if (previousY === window.scrollY) return;
         previousY = window.scrollY;
-        if (!reduced.matches) {
+        if (!reduced.matches && !document.documentElement.hasAttribute('data-recruiter')) {
           const rect = targets[current].getBoundingClientRect();
           const progress = (innerHeight / 2 - rect.top) / Math.max(rect.height, 1);
           const tilt = Math.max(-1, Math.min(1, progress * 2 - 1)) * 8;
           nav.current?.style.setProperty('--tilt', `${tilt}deg`);
         }
-        setVisible(true);
+        setVisible(window.scrollY > targets[0].offsetHeight * .65);
         clearTimeout(timer);
         timer = window.setTimeout(() => {
           setVisible(false);
@@ -73,8 +73,9 @@ export default function SectionNav() {
   const style = { '--active': active, '--last': last } as CSSProperties;
 
   function go(index: number) {
+    history.pushState(null, '', '#' + sections[index].id);
     sections[index].scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: document.documentElement.hasAttribute('data-recruiter') || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     });
   }

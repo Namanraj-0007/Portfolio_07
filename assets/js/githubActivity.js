@@ -1,3 +1,4 @@
+import { compact } from './mode.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './githubActivity.css';
@@ -45,7 +46,7 @@ export function renderRepositories(repos) {
     }
     link.append(top, element('strong', repo.name), element('p', repo.description || 'Public repository'), meta);
     link.addEventListener('pointermove', event => {
-      if (!motion.matches || !fine.matches) return;
+      if (!(motion.matches && !compact()) || !fine.matches) return;
       const rect = link.getBoundingClientRect();
       gsap.to(link, {
         rotationY: ((event.clientX - rect.left) / rect.width - .5) * 12,
@@ -81,7 +82,10 @@ function sector(start, angle) {
   return slice;
 }
 
+let entrance;
 export function renderLanguages(snapshots, repos) {
+  entrance?.scrollTrigger?.kill();
+  entrance?.kill();
   const host = document.getElementById('language-list');
   const totals = new Map();
   const add = (name, size) => totals.set(name, (totals.get(name) || 0) + size);
@@ -148,8 +152,8 @@ export function renderLanguages(snapshots, repos) {
   [...items].sort((a, b) => a.depth - b.depth).forEach(item => chart.append(item.slice));
   host.replaceChildren(figure, legend);
   select(0);
-  if (motion.matches) {
-    gsap.from(chart, { rotationX: 38, rotationZ: -12, scale: .82, opacity: 0,
+  if ((motion.matches && !compact())) {
+    entrance = gsap.from(chart, { rotationX: 38, rotationZ: -12, scale: .82, opacity: 0,
       transformOrigin: '50% 50%', duration: 1, ease: 'power3.out', clearProps: 'transform,opacity',
       scrollTrigger: { trigger: host, start: 'top 88%', once: true } });
   }

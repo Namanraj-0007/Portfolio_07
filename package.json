@@ -20,5 +20,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  }
 }

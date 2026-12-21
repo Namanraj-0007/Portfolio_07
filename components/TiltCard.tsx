@@ -20,15 +20,17 @@ export default function TiltCard({ as: Tag = 'div', children, className = '', ty
     if (!card || reduceMotion || !finePointer) return;
 
     const tilt = (event: PointerEvent) => {
+      if (document.documentElement.hasAttribute('data-recruiter') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const rect = card.getBoundingClientRect();
       const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
       const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
-      gsap.to(card, { rotationX: -y * 5, rotationY: x * 7, transformPerspective: 1000, transformOrigin: 'center center', duration: .32, ease: 'power2.out', overwrite: 'auto' });
+      gsap.to(card, { rotationX: -y * 2, rotationY: x * 3, transformPerspective: 1000, transformOrigin: 'center center', duration: .32, ease: 'power2.out', overwrite: 'auto' });
     };
-    const reset = () => gsap.to(card, { rotationX: 0, rotationY: 0, duration: .8, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
+    const reset = () => gsap.to(card, { rotationX: 0, rotationY: 0, duration: .35, ease: 'power2.out', overwrite: 'auto' });
     card.addEventListener('pointermove', tilt);
     card.addEventListener('pointerleave', reset);
     return () => {
+      gsap.killTweensOf(card, 'rotationX,rotationY');
       card.removeEventListener('pointermove', tilt);
       card.removeEventListener('pointerleave', reset);
     };

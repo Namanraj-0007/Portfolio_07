@@ -59,15 +59,20 @@ export function watchGithub(user) {
   const key = 'github-activity:' + user;
   let current = read(key);
   let busy = false;
-  let lastCheck = 0;
+  let lastCheck = read(key + ':updated') || 0;
+  const status = document.getElementById('github-status');
   function display(result) {
     renderRepositories(result.repos);
     renderLanguages(result.snapshots, result.repos);
   }
-  if (current) display(current);
+  if (current) {
+    display(current);
+    status.textContent = 'Saved activity · ' + new Date(lastCheck || Date.now()).toLocaleTimeString();
+  } else lastCheck = 0;
 
   async function update(force = false) {
-    if (busy || (!force && (document.hidden || Date.now() - lastCheck < 2 * minutes))) return;
+    if (busy || (!force && (document.hidden || Date.now() - lastCheck < 10 * minutes))) return;
+    status.textContent = current ? 'Refreshing GitHub activity…' : 'Loading repositories…';
     busy = true;
     refresh.disabled = true;
     lastCheck = Date.now();
@@ -76,13 +81,15 @@ export function watchGithub(user) {
       const repos = await listRepos(user);
       const commits = await Promise.all(repos.slice(0, 3).map(repo => metric(repo, 'commits', force)));
       commits.forEach((value, i) => { repos[i].commits = value; });
-      const languages = await Promise.all(repos.slice(0, 18).map(repo => metric(repo, 'languages', false)));
+      const languages = await Promise.all(repos.slice(0, 6).map(repo => metric(repo, 'languages', false)));
       const result = { repos, snapshots: languages.filter(Boolean) };
       if (JSON.stringify(current) !== JSON.stringify(result)) display(result);
       current = result;
       write(key, result);
+      write(key + ':updated', Date.now());
+      status.textContent = repos.length ? 'Updated ' + new Date().toLocaleTimeString() : 'No public repositories found.';
     } catch {
-      // Keep the last successful snapshot until the next refresh.
+      status.textContent = current ? 'GitHub unavailable. Showing saved activity.' : 'GitHub unavailable. Try Refresh or open the profile.';
     } finally {
       refresh.removeAttribute('aria-busy');
       busy = false;
@@ -93,7 +100,7 @@ export function watchGithub(user) {
   const manual = () => update(true);
   refresh.addEventListener('click', manual);
   document.addEventListener('visibilitychange', check);
-  const timer = setInterval(check, 2 * minutes);
+  const timer = setInterval(check, 10 * minutes);
   check();
   import.meta.hot?.dispose(() => {
     clearInterval(timer);

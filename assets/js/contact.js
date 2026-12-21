@@ -1,3 +1,4 @@
+import { compact } from './mode.js';
 import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import './contact.css';
@@ -13,14 +14,22 @@ const config = {
   linked: import.meta.env.VITE_EMAILJS_LINKED_REPLY === 'true',
 };
 
-async function deliver(client, fields) {
-  client.init(config.publicKey);
-  await client.send(config.service, config.inbox, fields);
+async function deliver(fields) {
+  async function send(template) {
+    const result = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: config.service, template_id: template,
+        user_id: config.publicKey, template_params: fields }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!result.ok) throw new Error('Email delivery failed');
+  }
+  await send(config.inbox);
   if (config.linked) return true;
   // EmailJS accepts one request per second. Keep the original submission intact.
   await new Promise(resolve => setTimeout(resolve, 1100));
   try {
-    await client.send(config.service, config.reply, fields);
+    await send(config.reply);
     return true;
   } catch {
     return false;
@@ -49,7 +58,7 @@ export function mountContact() {
     const completed = required.filter(field => field.value.trim() && field.validity.valid).length;
     const progress = completed / required.length;
     document.getElementById('mail-progress').style.setProperty('--filled', progress);
-    if (motion.matches && !flight?.isActive()) {
+    if ((motion.matches && !compact()) && !flight?.isActive()) {
       gsap.to(letter, { yPercent: -18 * progress, rotationZ: -4 + progress * 4,
         duration: .5, ease: 'power3.out', overwrite: true });
     }
@@ -66,7 +75,7 @@ export function mountContact() {
   update();
 
   function tilt(x, y) {
-    if (!motion.matches || flight?.isActive()) return;
+    if (!(motion.matches && !compact()) || flight?.isActive()) return;
     gsap.to(envelope, { rotationY: -12 + x * 24, rotationX: 8 - y * 20, rotationZ: -6 + x * 6,
       duration: .55, ease: 'power3.out', overwrite: 'auto' });
   }
@@ -83,7 +92,7 @@ export function mountContact() {
   form.addEventListener('focusout', () => tilt(0, 0));
 
   function celebrate() {
-    if (!motion.matches) return;
+    if (!(motion.matches && !compact())) return;
     const distance = stage.clientWidth;
     gsap.killTweensOf([letter, envelope]);
     flight = gsap.timeline({ onComplete: update })
@@ -108,12 +117,12 @@ export function mountContact() {
     controls.forEach(field => { field.disabled = true; });
     submit.firstElementChild.textContent = 'Sending…';
     status.className = 'form-status';
-    status.textContent = '';
+    status.textContent = 'Sending your message…';
     let confirmed;
     try {
-      confirmed = await deliver(window.emailjs, fields);
+      confirmed = await deliver(fields);
     } catch {
-      status.textContent = 'Couldn’t confirm delivery. Please email me directly.';
+      status.textContent = 'Couldn’t confirm delivery. Your draft is still here. Please email me directly.';
       status.classList.add('error');
       return;
     } finally {

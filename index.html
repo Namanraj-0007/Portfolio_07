@@ -16,24 +16,14 @@
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
-  <nav class="section-navigator" aria-label="Section navigation">
-    <div class="section-nav-card" aria-live="polite"><span class="section-nav-index">01 / 08</span><strong class="section-nav-title">Home</strong></div>
-    <div class="section-nav-rail">
-      <a class="section-rail-link is-active" href="#home" aria-label="Home" aria-current="location"><span>01</span></a>
-      <a class="section-rail-link" href="#about" aria-label="About"><span>02</span></a>
-      <a class="section-rail-link" href="#projects" aria-label="Projects"><span>03</span></a>
-      <a class="section-rail-link" href="#skills" aria-label="Skills"><span>04</span></a>
-      <a class="section-rail-link" href="#journey" aria-label="Journey"><span>05</span></a>
-      <a class="section-rail-link" href="#activity" aria-label="Activity"><span>06</span></a>
-      <a class="section-rail-link" href="#console" aria-label="Console"><span>07</span></a>
-      <a class="section-rail-link" href="#contact" aria-label="Contact"><span>08</span></a>
-    </div>
-  </nav>
+  <div id="section-nav-root"></div>
+  <div class="hero-scenery" aria-hidden="true">
+    <img class="scenery-night" src="./assets/images/hero-night-scene.jpg" alt="" fetchpriority="high">
+    <img class="scenery-day" src="./assets/images/hero-day-scene.jpg" alt="" loading="eager">
+  </div>
   <main>
-    <section class="hero" id="home" aria-label="Introduction">
-      <div class="night-sky" aria-hidden="true"><div class="stars"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div></div>
+    <section class="hero" id="home" data-nav-title="Home" aria-label="Introduction">
       <button class="moon" id="theme-toggle" type="button" aria-label="Switch to day mode" aria-pressed="false"><span class="day-sun" aria-hidden="true"></span></button>
-      <div class="hero-scenery" aria-hidden="true"><img class="scenery-night" src="./assets/images/hero-night-scene.jpg" alt="" fetchpriority="high"><img class="scenery-day" src="./assets/images/hero-day-scene.jpg" alt="" loading="eager"></div>
       <div class="theme-creatures" aria-hidden="true">
         <svg class="theme-owl" viewBox="0 0 120 120">
           <path class="owl-branch" d="M13 99c26-8 55-8 95 1M39 93l-8 10m47-11 8 10"/>
@@ -67,19 +57,94 @@
       <div id="sound-controller-root"></div>
     </section>
 
-    <section class="section about-section" id="about"><div id="about-root"></div></section>
+    <section class="section about-section" id="about" data-nav-title="About"><div id="about-root"></div></section>
 
-    <section class="section projects-section" id="projects"><div class="section-label"><span class="section-index">02</span><span class="section-divider">/</span><strong>SELECTED WORK</strong></div><div class="section-heading"><div><p class="eyebrow">MADE WITH CURIOSITY</p><h2>Things I’ve <em>made.</em></h2></div><p class="section-note">Pick a project to open its little 3D world.</p></div><div id="projects-root" aria-live="polite"></div><noscript><p class="body-copy">Enable JavaScript to browse the project cards and interactive details.</p></noscript></section>
+    <section class="section projects-section" id="projects" data-nav-title="Projects"><div class="section-label"><span class="section-index">02</span><span class="section-divider">/</span><strong>SELECTED WORK</strong></div><div class="section-heading"><div><p class="eyebrow">MADE WITH CURIOSITY</p><h2>Things I’ve <em>made.</em></h2></div><p class="section-note">Pick a project to open its little 3D world.</p></div><div id="projects-root" aria-live="polite"></div><noscript><p class="body-copy">Enable JavaScript to browse the project cards and interactive details.</p></noscript></section>
 
-    <section class="section skills-section" id="skills"><div class="section-label"><span class="section-index">03</span><span class="section-divider">/</span><strong>MY TOOLBOX</strong></div><div class="section-heading"><div><p class="eyebrow">TOOLS THAT FEEL LIKE HOME</p><h2>Curated, not <em>collected.</em></h2></div><p class="section-note">Tap a constellation to see the tools I reach for.</p></div><div class="skill-layout"><div class="skill-constellation" role="group" aria-label="Technology categories"><span class="skill-sun">NR</span><button class="skill-node active" data-skill="ai">Applied AI</button><button class="skill-node" data-skill="frontend">Frontend</button><button class="skill-node" data-skill="backend">Backend</button><button class="skill-node" data-skill="data">Data</button><button class="skill-node" data-skill="tools">Tools</button><span class="skill-line line-1"></span><span class="skill-line line-2"></span><span class="skill-line line-3"></span><span class="skill-line line-4"></span><span class="skill-line line-5"></span></div><div class="skill-description"><p class="eyebrow" id="skill-category">APPLIED AI</p><div id="skill-list" class="skill-list"></div><p id="skill-caption" class="body-copy">Language models made dependable and useful in real workflows.</p></div></div></section>
+    <section class="section skills-section" id="skills" data-nav-title="Skills"><div class="section-label"><span class="section-index">03</span><span class="section-divider">/</span><strong>MY TOOLBOX</strong></div><div class="section-heading"><div><p class="eyebrow">TOOLS THAT FEEL LIKE HOME</p><h2>Curated, not <em>collected.</em></h2></div><p class="section-note">Drag the orbit or select a star to explore my tools.</p></div><div class="toolbox" id="toolbox"></div></section>
 
-    <section class="section journey-section" id="journey"><div class="section-label"><span class="section-index">04</span><span class="section-divider">/</span><strong>THE ROAD SO FAR</strong></div><div class="section-heading"><div><p class="eyebrow">EXPERIENCE & EDUCATION</p><h2>Still becoming.<br><em>Always building.</em></h2></div></div><div class="journey-grid"><article class="journey-card"><span class="eyebrow">EXPERIENCE</span><div class="journey-entry"><span class="journey-date">MAR — SEP 2026</span><h3>Freelance Software Developer</h3><p>Built responsive React websites for Upwork and direct clients, from requirements and API integrations through testing, deployment, and support.</p></div><div class="journey-entry"><span class="journey-date">~2.5 YEARS · ONGOING</span><h3>Software Developer & Server Administrator</h3><p>The Spirit · FiveM roleplay server. Develop Lua gameplay systems and HUD/UI on QBox; debug state sync and tune a live 100+ player environment.</p></div></article><article class="journey-card"><span class="eyebrow">EDUCATION & RECOGNITION</span><div class="journey-entry"><span class="journey-date">2022 — 2026</span><h3>B.Tech · Computer Science & Engineering</h3><p>Vellore Institute of Technology, Bhopal<br>CGPA 8.2 / 10</p></div><div class="recognition-list"><span>NPTEL Silver Medal · Cloud Computing</span><span>200+ problems solved on LeetCode</span><span>MERN Full Stack Development</span><span>Microsoft AI Skill Challenge</span></div></article></div></section>
+    <section class="section journey-section" id="journey" data-nav-title="Journey"><div class="section-label"><span class="section-index">04</span><span class="section-divider">/</span><strong>THE ROAD SO FAR</strong></div><div class="section-heading"><div><p class="eyebrow">EXPERIENCE & EDUCATION</p><h2>Still becoming.<br><em>Always building.</em></h2></div></div><div class="journey-grid"><article class="journey-card"><span class="eyebrow">EXPERIENCE</span><div class="journey-entry"><span class="journey-date">MAR — SEP 2026</span><h3>Freelance Software Developer</h3><p>Built responsive React websites for Upwork and direct clients, from requirements and API integrations through testing, deployment, and support.</p></div><div class="journey-entry"><span class="journey-date">~2.5 YEARS · ONGOING</span><h3>Software Developer & Server Administrator</h3><p>The Spirit · FiveM roleplay server. Develop Lua gameplay systems and HUD/UI on QBox; debug state sync and tune a live 100+ player environment.</p></div></article><article class="journey-card"><span class="eyebrow">EDUCATION & RECOGNITION</span><div class="journey-entry"><span class="journey-date">2022 — 2026</span><h3>B.Tech · Computer Science & Engineering</h3><p>Vellore Institute of Technology, Bhopal<br>CGPA 8.2 / 10</p></div><div class="recognition-list"><span>NPTEL Silver Medal · Cloud Computing</span><span>200+ problems solved on LeetCode</span><span>MERN Full Stack Development</span><span>Microsoft AI Skill Challenge</span></div></article></div></section>
 
-    <section class="section activity-section" id="activity"><div class="section-label"><span class="section-index">05</span><span class="section-divider">/</span><strong>OUT IN THE OPEN</strong></div><div class="section-heading"><div><p class="eyebrow">PUBLIC GITHUB DATA</p><h2>Work in <em>progress.</em></h2></div><a class="inline-link" href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub profile ↗</a></div><div class="github-board"><div class="github-top"><span class="github-avatar">NR</span><div><strong>@Namanraj-0007</strong><span id="github-status">Loading public repositories…</span></div></div><div class="repo-list" id="repo-list"></div><div class="language-cloud" id="language-list"></div><p class="data-disclaimer">Public repository and language information loads from GitHub. Contribution calendar requires authenticated access and is not estimated here.</p></div></section>
+    <section class="section activity-section" id="activity" data-nav-title="Activity">
+      <div class="section-label"><span class="section-index">05</span><span class="section-divider">/</span><strong>OUT IN THE OPEN</strong></div>
+      <div class="section-heading">
+        <div><p class="eyebrow">PUBLIC GITHUB DATA</p><h2>Work in <em>progress.</em></h2></div>
+        <a class="inline-link" href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub profile ↗</a>
+      </div>
+      <div class="github-board">
+        <div class="github-top">
+          <span class="github-avatar"><img src="./assets/images/github-avatar.jpeg" alt="" loading="lazy"></span>
+          <strong>@Namanraj-0007</strong>
+          <div id="repo-summary"></div>
+          <button id="github-refresh" type="button">Refresh</button>
+        </div>
+        <div id="language-list"></div>
+        <div class="repo-list" id="repo-list"></div>
+      </div>
+    </section>
 
-    <section class="section console-section" id="console"><div class="section-label"><span class="section-index">06</span><span class="section-divider">/</span><strong>A SMALL EASTER EGG</strong></div><div class="section-heading"><div><p class="eyebrow">A TERMINAL, WITHOUT THE TERMINAL</p><h2>Say hello to <em>the console.</em></h2></div></div><div class="terminal"><div class="terminal-bar"><span class="traffic-lights"><i></i><i></i><i></i></span><span>naman@portfolio — zsh-ish</span><button id="clear-console" type="button">CLEAR</button></div><div id="terminal-output" class="terminal-output" aria-live="polite"><p class="terminal-muted">A friendly little command line. Type <b>help</b> to see what it understands.</p></div><form id="terminal-form"><label for="terminal-input"><span>naman@portfolio <b>~</b> $</span><input id="terminal-input" autocomplete="off" spellcheck="false" aria-label="Enter a simulated portfolio command"></label></form></div></section>
+    <section class="section console-section" id="console" data-nav-title="Console">
+      <div class="section-label"><span class="section-index">06</span><span class="section-divider">/</span><strong>A SMALL EASTER EGG</strong></div>
+      <div class="section-heading"><h2>Take <em>control.</em></h2></div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>naman@portfolio</span>
+          <button id="clear-console" type="button">Clear</button>
+        </div>
+        <div class="console-body">
+          <div class="console-screen">
+            <div id="terminal-output" class="terminal-output" role="log" aria-label="Command history" tabindex="0"></div>
+            <form id="terminal-form">
+              <label for="terminal-input"><span aria-hidden="true">~ $</span>
+                <input id="terminal-input" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" aria-label="Portfolio command" placeholder="Type a command" enterkeyhint="go">
+              </label>
+              <button type="submit" aria-label="Run command">↵</button>
+            </form>
+            <div class="console-keys" role="group" aria-label="Quick commands">
+              <button type="button">help</button><button type="button">whoami</button><button type="button">projects</button><button type="button">skills</button><button type="button">contact</button>
+            </div>
+          </div>
+          <div class="voxel-stage">
+            <canvas id="voxel-model" width="840" height="580" tabindex="0" aria-label="3D pixel robot. Drag or use the arrow keys to rotate. Press Enter to change shapes."></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <section class="section contact-section" id="contact"><div class="section-label"><span class="section-index">07</span><span class="section-divider">/</span><strong>SAY HELLO</strong></div><div class="contact-layout"><div class="contact-copy"><p class="eyebrow">A NOTE CAN START SOMETHING</p><h2>Let’s make<br>something <em>matter.</em></h2><p class="body-copy">Have an opportunity, a project, or a question? Send a note. It lands in my inbox through the existing query service.</p><a href="mailto:namandraj0007@gmail.com" class="email-address">namandraj0007@gmail.com ↗</a><div class="contact-social"><a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn</a></div></div><form id="contact-form" class="contact-form"><div class="form-top"><span class="eyebrow">SEND QUERY</span><span class="mono">PERSONAL · DIRECT</span></div><div class="form-row"><label>Your name<input type="text" name="name" id="input-name" autocomplete="name" required maxlength="80" placeholder="What should I call you?"></label><label>Email address<input type="email" name="email" id="input-email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label></div><label>Subject<input type="text" name="subject" id="input-subject" required maxlength="120" placeholder="A few words about it"></label><label>Phone <span class="optional">OPTIONAL</span><input type="tel" name="phone" id="input-phone" autocomplete="tel" placeholder="Your phone number"></label><label>What’s it about? <span class="optional">OPTIONAL</span><select name="category" id="input-category"><option value="">Choose a topic</option><option>Opportunity</option><option>Project collaboration</option><option>Question</option><option>Other</option></select></label><label>Your message<textarea name="message" id="input-message" rows="5" minlength="10" maxlength="1200" required placeholder="Give me a little context…"></textarea><span id="char-count" class="char-count">0 / 1200</span></label><div class="form-submit"><button class="btn btn-submit" id="submit-button" type="submit"><span>Send query</span><span>↗</span></button><p id="form-status" class="form-status" role="status" aria-live="polite"></p></div></form></div></section>
+    <section class="section contact-section" id="contact" data-nav-title="Contact">
+      <div class="section-label"><span class="section-index">07</span><span class="section-divider">/</span><strong>SAY HELLO</strong></div>
+      <div class="contact-layout">
+        <div class="contact-copy">
+          <h2>Let’s build<br><em>something.</em></h2>
+          <div class="mail-stage" aria-hidden="true">
+            <div class="mail-shadow"></div>
+            <div class="mail-object">
+              <div class="mail-back"></div>
+              <div class="mail-flap"></div>
+              <div class="mail-letter">
+                <span>To Namandip</span><strong id="mail-from">From you</strong>
+                <i></i><i></i><i></i>
+              </div>
+              <div class="mail-pocket"></div>
+              <div class="mail-seal">↗</div>
+            </div>
+          </div>
+          <a href="mailto:namandraj0007@gmail.com" class="email-address">namandraj0007@gmail.com ↗</a>
+          <div class="contact-social"><a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <div class="form-top"><strong>New message</strong><span id="mail-progress" aria-hidden="true"></span></div>
+          <div class="form-row"><label>Your name<input type="text" name="name" id="input-name" autocomplete="name" required maxlength="80" placeholder="What should I call you?"></label>
+          <label>Email address<input type="email" name="email" id="input-email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
+          </div><label>Subject<input type="text" name="subject" id="input-subject" required maxlength="120" placeholder="A few words about it"></label>
+          <div class="form-row"><label>Phone <span class="optional">OPTIONAL</span><input type="tel" name="phone" id="input-phone" autocomplete="tel" placeholder="Phone number" maxlength="32"></label>
+          <label>Topic <span class="optional">OPTIONAL</span><select name="category" id="input-category"><option value="">Choose a topic</option><option>Opportunity</option><option>Project collaboration</option><option>Question</option><option>Other</option></select></label>
+          </div><label>Your message<textarea name="message" id="input-message" rows="4" minlength="10" maxlength="1200" required placeholder="Give me a little context…"></textarea><span id="char-count" class="char-count">0 / 1200</span></label>
+          <div class="form-submit"><button class="btn btn-submit" id="submit-button" type="submit"><span>Send message</span><span>↗</span></button><p id="form-status" class="form-status" role="status" aria-live="polite"></p></div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer"><a class="nav-name" href="#home"><span class="status-dot"></span> Naman</a><p>Made with care by Namandip Raj.</p><div><a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn ↗</a><span>© 2026</span></div></footer>

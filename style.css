@@ -748,3 +748,37 @@ html[data-theme="day"] .section-rail-link.is-active{color:#14384a}
 /* Enlarge the active section counter above the section name. */
 .section-nav-index{font-size:11px;letter-spacing:.17em;font-weight:500;margin-bottom:4px}
 @media(max-width:700px){.section-nav-index{font-size:9px}}
+
+/* Keep one continuous landscape behind the portrait, sections and footer. */
+body {
+  isolation: isolate;
+  --scene-veil: color-mix(in srgb, var(--night) 74%, transparent);
+}
+html[data-theme="day"] body {
+  --scene-veil: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+body > .hero-scenery {
+  position: fixed;
+  height: 100lvh;
+}
+#home { background: transparent; }
+#home::after {
+  height: min(28%, 260px);
+  background: linear-gradient(transparent, var(--scene-veil));
+}
+html[data-theme] main > .section,
+html[data-theme] body > .site-footer {
+  background: var(--scene-veil);
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body > .hero-scenery img {
+      animation: landscape-depth linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes landscape-depth {
+      from { transform: scale(1.08); }
+      to { transform: translateY(-2%) scale(1.19); }
+    }
+  }
+}

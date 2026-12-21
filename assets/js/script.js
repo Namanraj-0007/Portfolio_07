@@ -1,15 +1,19 @@
 import { gsap } from 'gsap';
+import { mountToolbox } from './toolbox.js';
+import { watchGithub } from './githubSync.js';
+import { projects, projectLogos } from '../../src/data/projects';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { Flip } from 'gsap/Flip';
 import { Observer } from 'gsap/Observer';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
-import { TextPlugin } from 'gsap/TextPlugin';
+import { mountConsole } from './portfolioConsole.js';
+import { mountContact } from './contact.js';
 
 window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlugin, ScrambleTextPlugin, TextPlugin);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlugin, ScrambleTextPlugin);
 
 (() => {
   'use strict';
@@ -48,14 +52,23 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     ScrollTrigger.refresh();
   }
 
-  const artMarkup = (project) => `<div class="project-art art-${project.art}" aria-hidden="true">
-    <span class="art-kicker">${project.number} / ${project.category}</span><span class="art-lines"></span><span class="art-lines two"></span><span class="art-shape"></span><span class="art-bubble"></span><span class="art-bubble two"></span>
-    <div class="art-window"><div class="window-bar"><i></i><i></i><i></i></div><span class="ui-line mid"></span><span class="ui-line"></span><span class="ui-line short"></span><span class="ui-panel"></span></div>
-    <span class="art-prompt">${project.name}</span><span class="art-word">OPEN WORLD ↗</span></div>`;
   // Expanding case studies use native dialog behavior for keyboard and screen-reader support.
   const dialog = $('#project-dialog');
+  const projectCard = () => $(`.project-card[data-project="${dialog.dataset.project}"]`);
+  let projectTrigger;
+  const projectMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let projectTransition;
+  let closing = false;
   function openProject(project) {
-    $('#dialog-art').innerHTML = artMarkup(project);
+    if (dialog.open) return;
+    projectTrigger = document.activeElement;
+    const artwork = $('#dialog-art');
+    artwork.dataset.logo = project.art;
+    artwork.classList.add('logo-stage');
+    const logo = new Image();
+    logo.alt = '';
+    logo.src = projectLogos[project.art];
+    artwork.replaceChildren(logo);
     $('#dialog-kicker').textContent = `${project.number} / ${project.category}`;
     $('#dialog-title').textContent = project.name;
     $('#dialog-description').textContent = project.description;
@@ -66,14 +79,45 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     if (project.code) { const link = document.createElement('a'); link.href = project.code; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'View source ↗'; actions.append(link); }
     if (!project.live && !project.code) { const text = document.createElement('span'); text.className = 'no-link'; text.textContent = 'Public links not listed'; actions.append(text); }
     dialog.showModal();
-    if (!reducedMotion) {
-      gsap.fromTo(dialog, { autoAlpha: 0, y: 22, scale: .97, rotationX: -3, transformPerspective: 1000 }, { autoAlpha: 1, y: 0, scale: 1, rotationX: 0, duration: .42, ease: 'power3.out', clearProps: 'transform' });
-      gsap.fromTo($$('.dialog-description,.dialog-stack,.dialog-architecture,.dialog-actions', dialog), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .38, stagger: .07, delay: .12, ease: 'power2.out', clearProps: 'transform' });
+    dialog.scrollTop = 0;
+    const card = projectCard();
+    if (projectMotion.matches && card && !projectTrigger?.closest('#console')) {
+      const origin = Flip.fit(dialog, card, { scale: true, getVars: true });
+      projectTransition = gsap.timeline()
+        .from(dialog, { ...origin, opacity: .35, duration: .54, ease: 'power3.inOut', clearProps: 'transform,opacity' })
+        .from($$('.dialog-content > *', dialog), {
+          opacity: 0, y: 12, duration: .28, stagger: .035, ease: 'power2.out', clearProps: 'transform,opacity',
+        }, .25);
     }
   }
-  $('.dialog-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { const card = $(`[data-project="${dialog.dataset.project || ''}"]`); card?.focus(); });
+  function closeProject() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    projectTransition?.progress(1);
+    const card = projectCard();
+    const bounds = card?.getBoundingClientRect();
+    if (!projectMotion.matches || !bounds || bounds.bottom < 0 || bounds.top > innerHeight) {
+      dialog.close();
+      return;
+    }
+    const destination = Flip.fit(dialog, card, { scale: true, getVars: true });
+    projectTransition = gsap.to(dialog, {
+      ...destination, opacity: 0, duration: .34, ease: 'power2.inOut',
+      onComplete: () => dialog.close(),
+    });
+  }
+  $('.dialog-close').addEventListener('click', closeProject);
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) closeProject(); });
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeProject(); });
+  dialog.addEventListener('close', () => {
+    projectTransition?.kill();
+    projectTransition = null;
+    closing = false;
+    gsap.set(dialog, { clearProps: 'transform,opacity' });
+    const target = projectTrigger?.closest('#console') ? projectTrigger : projectCard();
+    target?.focus({ preventScroll: true });
+    projectTrigger = null;
+  });
   document.addEventListener('portfolio:open-project', (event) => { const project = event.detail; if (!project) return; dialog.dataset.project = project.number; openProject(project); });
 
   // The portrait opens the radial section map; motion is kept gentle and pointer driven.
@@ -206,67 +250,10 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     data: { title: 'DATA', values: ['MongoDB', 'MongoDB Atlas', 'pdf-parse', 'Structured JSON'], caption: 'Document parsing, data persistence, and dependable data shapes.' },
     tools: { title: 'TOOLS & FUNDAMENTALS', values: ['Git', 'GitHub', 'GitHub Actions', 'Postman', 'Vercel', 'DSA', 'OOP', 'DBMS', 'Computer Networks'], caption: 'The everyday tools and computer-science foundations behind the builds.' }
   };
-  function showSkill(key) {
-    const data = skills[key]; if (!data) return;
-    $$('.skill-node').forEach((node) => { const active = node.dataset.skill === key; node.classList.toggle('active', active); node.setAttribute('aria-pressed', String(active)); });
-    $('#skill-category').textContent = data.title;
-    const caption = $('#skill-caption'); caption.textContent = data.caption;
-    const tags = data.values.map((value) => { const tag = document.createElement('span'); tag.textContent = value; return tag; });
-    $('#skill-list').replaceChildren(...tags);
-    if (!reducedMotion) gsap.fromTo(tags, { autoAlpha: 0, y: 12, rotationX: -10, transformPerspective: 700 }, { autoAlpha: 1, y: 0, rotationX: 0, duration: .42, stagger: .045, ease: 'back.out(1.35)', clearProps: 'transform' });
-  }
-  $$('.skill-node').forEach((node) => node.addEventListener('click', () => showSkill(node.dataset.skill)));
-  showSkill('ai');
+  mountToolbox($('#toolbox'), Object.values(skills));
+  watchGithub(githubName);
 
-  // Public GitHub repository data with a six-hour local cache and non-fabricated fallbacks.
-  const cacheKey = 'namandip-public-github-v2';
-  async function githubGet(path) { const response = await fetch(`https://api.github.com${path}`, { headers: { Accept: 'application/vnd.github+json' } }); if (!response.ok) throw new Error(`GitHub ${response.status}`); return response.json(); }
-  async function loadGithub() {
-    const status = $('#github-status');
-    try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-      let repositories = cached && Date.now() - cached.at < 21600000 ? cached.repos : null;
-      if (!repositories) { repositories = await githubGet(`/users/${githubName}/repos?sort=updated&per_page=100`); localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), repos: repositories })); }
-      const featured = repositories.filter((repo) => !repo.fork).sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at)).slice(0, 3);
-      $('#repo-list').replaceChildren(...featured.map((repo) => { const card = document.createElement('article'); card.className = 'repo-card'; const link = document.createElement('a'); link.href = repo.html_url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = repo.name; const desc = document.createElement('p'); desc.textContent = repo.description || 'Public repository'; const meta = document.createElement('small'); meta.textContent = `${repo.language || 'Mixed'} · ★ ${repo.stargazers_count}`; card.append(link, desc, meta); return card; }));
-      const languageTotals = {};
-      await Promise.all(repositories.filter((repo) => !repo.fork).slice(0, 18).map(async (repo) => { try { const language = await githubGet(`/repos/${githubName}/${repo.name}/languages`); Object.entries(language).forEach(([name, bytes]) => { languageTotals[name] = (languageTotals[name] || 0) + bytes; }); } catch { /* Repository listing remains useful if language data is rate-limited. */ } }));
-      const sorted = Object.entries(languageTotals).sort((a, b) => b[1] - a[1]).slice(0, 7); const total = sorted.reduce((sum, [, value]) => sum + value, 0);
-      $('#language-list').replaceChildren(...sorted.map(([name, value]) => { const tag = document.createElement('span'); tag.textContent = `${name} · ${Math.round(value / total * 100)}%`; return tag; }));
-      status.textContent = cached && repositories === cached.repos ? 'Cached public data' : 'Public data updated';
-    } catch {
-      status.textContent = 'GitHub data unavailable';
-      $('#repo-list').replaceChildren(Object.assign(document.createElement('p'), { className: 'body-copy', textContent: `Could not reach GitHub. Visit github.com/${githubName} for current public repositories.` }));
-      $('#language-list').replaceChildren();
-    }
-  }
-  loadGithub();
-
-  // A local command simulator. It never executes operating-system commands.
-  const terminal = $('#terminal-form'), terminalInput = $('#terminal-input'), output = $('#terminal-output');
-  const history = []; let historyIndex = 0;
-  const commands = {
-    help: 'Commands: help, whoami, skills, projects, education, github, resume, contact, clear, sudo hire-naman. Try `hello` too.',
-    whoami: 'Namandip Raj — Generative AI Developer specializing in Python and full-stack development. Based in Noida, India.',
-    skills: 'Python · React · Next.js · TypeScript · FastAPI · Node.js · MongoDB · Gemini · Groq · LangChain · GitHub Actions.',
-    projects: 'NamAI Career Copilot · Designify AI · Intervo AI · ChatNova · Crop Yield Prediction · Smart Finance Dashboard · Income Tax Calculator.',
-    education: 'B.Tech in Computer Science & Engineering, VIT Bhopal (2022–2026), CGPA 8.2/10. NPTEL Silver Medal in Cloud Computing.',
-    github: 'Opening github.com/Namanraj-0007.',
-    resume: 'Opening the resume in Google Drive.',
-    contact: 'Send a note through the Contact section or email namandraj0007@gmail.com.',
-    'sudo hire-naman': '✨ Access granted. I’m open to thoughtful opportunities. Leave a note in the contact form.',
-    hello: 'Hello there! You found the little terminal. Type `help` for a few more tricks.',
-    '42': 'A fine answer. An even better question: what shall we build next?'
-  };
-  function addOutput(content, className = '') {
-    const line = document.createElement('p'); line.className = className;
-    if (!reducedMotion) { line.textContent = ''; output.append(line); gsap.to(line, { duration: Math.min(1.15, Math.max(.28, content.length * .012)), ease: 'none', text: { value: content, delimiter: '' }, onUpdate: () => { output.scrollTop = output.scrollHeight; } }); }
-    else { line.textContent = content; output.append(line); }
-    output.scrollTop = output.scrollHeight;
-  }
-  terminal.addEventListener('submit', (event) => { event.preventDefault(); const command = terminalInput.value.trim().toLowerCase(); if (!command) return; history.push(command); historyIndex = history.length; addOutput(`naman@portfolio $ ${command}`, 'terminal-echo'); terminalInput.value = ''; if (command === 'clear') { output.replaceChildren(); return; } const answer = commands[command]; if (!answer) { addOutput(`No command called “${command}”. Try help.`, 'terminal-error'); return; } addOutput(answer); if (command === 'github') window.open(`https://github.com/${githubName}`, '_blank', 'noopener'); if (command === 'resume') window.open('https://drive.google.com/file/d/1fT095484JV0h7wrvq1rx4Y7AM6ynxfrC/view?usp=drive_link', '_blank', 'noopener'); if (command === 'contact') location.hash = 'contact'; });
-  terminalInput.addEventListener('keydown', (event) => { if (event.key === 'ArrowUp') { event.preventDefault(); if (historyIndex > 0) terminalInput.value = history[--historyIndex]; } if (event.key === 'ArrowDown') { event.preventDefault(); terminalInput.value = history[++historyIndex] || ''; } });
-  $('#clear-console').addEventListener('click', () => output.replaceChildren());
+  mountConsole({ projects, skills, githubName });
 
   // Command palette + recruiter view.
   const backdrop = $('#command-backdrop'), commandInput = $('#command-input'), commandResults = $('#command-results');
@@ -287,7 +274,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
   function closeFaq() { faqPanel.hidden = true; $('.ask-button').setAttribute('aria-expanded', 'false'); $('.ask-button').focus(); }
   $('.ask-button').addEventListener('click', openFaq); $('.ask-close').addEventListener('click', closeFaq);
   const faqAnswers = [
-    [/project|built|work/i, 'Projects include NamAI Career Copilot, Designify AI, Intervo AI, ChatNova, Crop Yield Prediction, Smart Finance Dashboard, and Income Tax Calculator. The cards open into detailed case studies.'],
+    [/project|built|work/i, `Projects include ${new Intl.ListFormat('en').format(projects.map(project => project.name))}. The cards open into detailed case studies.`],
     [/skill|stack|technology|tech/i, 'The resume lists Python, React, Next.js, TypeScript, FastAPI, Node.js, Express, MongoDB Atlas, Gemini API, Groq API, LangChain, and GitHub Actions.'],
     [/education|degree|college|university/i, 'Namandip completed a B.Tech in Computer Science & Engineering at VIT Bhopal in 2026, with a CGPA of 8.2/10.'],
     [/experience|job|freelance/i, 'Namandip worked as a Freelance Software Developer from March to September 2026 and develops and administers systems for The Spirit FiveM roleplay server.'],
@@ -297,27 +284,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
   ];
   $('#ask-form').addEventListener('submit', (event) => { event.preventDefault(); const field = $('#ask-input'); const question = field.value.trim(); if (!question) return; const q = document.createElement('p'); q.className = 'question'; q.textContent = question; $('#ask-messages').append(q); field.value = ''; const match = faqAnswers.find(([pattern]) => pattern.test(question)); const a = document.createElement('p'); a.className = 'answer'; a.textContent = match ? match[1] : 'I can answer questions about my projects, skills, education, experience, resume, and availability.'; $('#ask-messages').append(a); $('#ask-messages').scrollTop = $('#ask-messages').scrollHeight; });
 
-  let toastTimer;
-  function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('visible'), 2200); }
-
-  // Existing EmailJS credentials and template IDs are deliberately preserved. Both
-  // existing sends are awaited; no email is sent until a visitor submits the form.
-  const contactForm = $('#contact-form'), submitButton = $('#submit-button'), formStatus = $('#form-status'), message = $('#input-message');
-  message.addEventListener('input', () => { $('#char-count').textContent = `${message.value.length} / 1200`; });
-  contactForm.addEventListener('submit', async (event) => {
-    event.preventDefault(); if (!contactForm.reportValidity() || submitButton.disabled) return;
-    if (!window.emailjs) { formStatus.textContent = 'The query service is unavailable right now. Try again or email me directly.'; formStatus.className = 'form-status error'; return; }
-    submitButton.disabled = true; submitButton.querySelector('span:first-child').textContent = 'Sending…'; formStatus.textContent = 'Sending your note…'; formStatus.className = 'form-status';
-    try {
-      emailjs.init('Tl-ipH3T8XweKxVLA');
-      await Promise.all([
-        emailjs.sendForm('service_at3kuip', 'template_y5am5de', '#contact-form'),
-        emailjs.sendForm('service_at3kuip', 'template_kj7s16m', '#contact-form')
-      ]);
-      formStatus.textContent = 'Your note arrived. Thanks for reaching out.'; formStatus.className = 'form-status success'; contactForm.reset(); $('#char-count').textContent = '0 / 1200';
-    } catch (error) { console.error('EmailJS submission failed', error); formStatus.textContent = 'That didn’t go through. Please retry or email namandraj0007@gmail.com.'; formStatus.className = 'form-status error'; }
-    finally { submitButton.disabled = false; submitButton.querySelector('span:first-child').textContent = 'Send query'; }
-  });
+  mountContact();
 
   document.addEventListener('visibilitychange', () => { document.title = document.visibilityState === 'visible' ? 'Namandip Raj — Portfolio' : 'Come back soon — Naman'; });
 })();

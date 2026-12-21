@@ -1,0 +1,183 @@
+#activity {
+  --lang-0: var(--cyan);
+  --lang-1: var(--violet);
+  --lang-2: #f7bf86;
+  --lang-3: #80d9b4;
+  --lang-4: #ef9ab9;
+  --lang-5: #769aff;
+  --lang-6: var(--dim);
+  --surface: color-mix(in srgb, var(--paper) 92%, var(--ink));
+  --glow: color-mix(in srgb, var(--cyan) 15%, transparent);
+}
+html[data-theme="day"] #activity {
+  --lang-0: #207d95;
+  --lang-1: #7454ae;
+  --lang-2: #b96124;
+  --lang-3: #238067;
+  --lang-4: #b34371;
+  --lang-5: #365fc2;
+}
+#activity .github-board {
+  padding: clamp(16px, 3vw, 36px);
+  background: radial-gradient(ellipse at 10% 0%, var(--glow), transparent 52%),
+    color-mix(in srgb, var(--paper) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: inset 0 1px var(--line), 0 24px 50px color-mix(in srgb, var(--night) 20%, transparent);
+  color: var(--ink);
+}
+#activity .github-top { border-color: var(--line); padding-bottom: 22px; }
+#activity .github-top strong { color: var(--ink); }
+#activity .github-top div span { color: var(--dim); margin-top: 3px; }
+#activity .github-avatar {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+#activity .github-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform: translateY(-5%) scale(1.32);
+  transform-origin: center top;
+}
+#repo-summary { margin-left: auto; text-align: right; }
+#github-refresh {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px var(--mono);
+  cursor: pointer;
+}
+#github-refresh:hover { border-color: var(--lang-0); }
+#github-refresh:disabled { opacity: .6; cursor: progress; }
+.repo-tile small span { color: var(--dim); }
+#language-list:not(:empty) {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: 20px 0;
+}
+.code-figure {
+  position: relative;
+  perspective: 850px;
+  background: radial-gradient(ellipse closest-side, var(--glow), transparent);
+}
+.code-figure::before {
+  content: "";
+  position: absolute;
+  inset: 16% 5% 7%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse closest-side, transparent 0 15%, var(--line) 15.2% 15.6%, transparent 16% 19%);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.code-figure svg {
+  position: relative;
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 13px 9px color-mix(in srgb, var(--night) 35%, transparent));
+}
+.code-slice {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: .45;
+  cursor: pointer;
+  transition: transform .4s cubic-bezier(.2,.75,.25,1);
+}
+.code-slice path:not(:last-child) { stroke: none; }
+.code-slice.selected { transform: translate(var(--lift-x), -13px); }
+.code-slice.selected path:last-child { stroke: var(--ink); stroke-width: 1.2; }
+.code-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.code-readout strong { font: 600 clamp(25px, 3.3vw, 46px)/1 var(--head); letter-spacing: -.05em; }
+.code-readout span { color: var(--ink); font: 12px var(--mono); margin-top: 5px; }
+.code-legend h3 { margin: 0; font: 600 clamp(24px, 2.4vw, 34px)/1.2 var(--head); letter-spacing: -.04em; }
+.code-legend p { margin: 7px 0 18px; color: var(--dim); font-size: 13px; }
+.code-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.code-options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  font: 12px var(--mono);
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: left;
+}
+.code-options button::before {
+  content: "";
+  flex: 0 0 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--swatch);
+}
+.code-options button[aria-pressed="true"] {
+  border-color: var(--swatch);
+  background: color-mix(in srgb, var(--swatch) 12%, transparent);
+}
+.code-options span { overflow-wrap: anywhere; }
+.code-options b { margin-left: auto; font-weight: 500; }
+#activity .repo-list { perspective: 1100px; gap: 16px; }
+.repo-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: linear-gradient(145deg, var(--surface), var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--surface), var(--night) 30%), 0 16px 25px color-mix(in srgb, var(--night) 14%, transparent);
+  transform-style: preserve-3d;
+}
+.repo-tile:is(:hover, :focus-visible) { border-color: var(--lang-0); }
+.repo-tile div { display: flex; align-items: center; justify-content: space-between; color: var(--lang-0); font: 12px var(--mono); }
+.repo-tile svg { width: 23px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+.repo-tile strong { margin: 15px 0 6px; font: 600 18px var(--head); overflow-wrap: anywhere; }
+.repo-tile p {
+  margin: 0 0 18px;
+  color: var(--dim);
+  font-size: 13px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.repo-tile small { margin-top: auto; font: 12px var(--mono); color: var(--lang-1); }
+.repo-tile small::after { content: '↗'; float: right; color: var(--ink); font-size: 17px; }
+@media (max-width: 1050px) {
+  #language-list:not(:empty) { grid-template-columns: 1fr 1.2fr; gap: 18px; }
+  .code-options button { font-size: 11px; gap: 6px; padding: 10px 7px; }
+}
+@media (max-width: 820px) {
+  #language-list:not(:empty) { grid-template-columns: 1fr; gap: 0; }
+  .code-figure { width: min(100%, 420px); margin: auto; }
+  #activity .repo-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  #activity .github-top { flex-wrap: wrap; }
+  #activity #repo-summary { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  #activity #repo-summary strong { font-size: 13px; }
+  .code-readout span { font-size: 10px; }
+  .code-options button { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-slice { transition: none; }
+}

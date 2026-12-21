@@ -1,0 +1,130 @@
+.toolbox {
+  --glint: var(--cyan);
+  --halo: color-mix(in srgb, var(--glint) 24%, transparent);
+  --mist: color-mix(in srgb, var(--violet) 14%, transparent);
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(24px, 6vw, 96px);
+  align-items: start;
+  color: var(--ink);
+}
+
+html[data-theme="day"] .toolbox {
+  --glint: color-mix(in srgb, var(--cyan) 36%, var(--night));
+}
+
+.tool-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.32;
+  container-type: inline-size;
+  perspective: 1100px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  background: radial-gradient(ellipse closest-side, var(--mist), transparent);
+}
+.tool-stage:active { cursor: grabbing; }
+.tool-core {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, var(--cyan), var(--night2) 51%, var(--night) 77%);
+  box-shadow: inset -4px -3px 12px var(--violet), inset 2px 3px 7px var(--cyan), 0 0 55px var(--halo);
+  pointer-events: none;
+}
+.tool-core canvas { position: absolute; width: 104%; opacity: .8; }
+.tool-core b {
+  color: var(--ink);
+  font: 700 7cqw/1 var(--head);
+  letter-spacing: -.08em;
+  text-shadow: 0 2px 15px var(--night);
+  z-index: 1;
+}
+html[data-theme="day"] .tool-core b { color: var(--paper); }
+.tool-plane {
+  --lean: -41deg;
+  --turn: calc(var(--spin, 0deg) + var(--drift, 0deg));
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--lean)) rotateY(var(--turn));
+}
+.tool-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 69%;
+  aspect-ratio: 1;
+  border: 1px solid var(--halo);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(90deg);
+  box-shadow: 0 0 18px var(--mist), inset 0 0 14px var(--mist);
+}
+.tool-ring::before, .tool-ring::after {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  border-radius: inherit;
+  border: 2px dotted var(--halo);
+}
+.tool-ring::after { inset: 10%; border: 1px solid var(--mist); }
+.toolbox button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 91%, var(--glint));
+}
+.tool-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  gap: 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: clamp(9px, 2cqw, 13px) clamp(8px, 2.3cqw, 16px);
+  font: 500 clamp(10px, 2.3cqw, 14px)/1 var(--mono);
+  transform: translate(-50%, -50%) rotateY(var(--angle)) translateZ(34.5cqw)
+    rotateY(calc(-1 * (var(--angle) + var(--turn)))) rotateX(calc(-1 * var(--lean)));
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--night) 16%, transparent);
+}
+.tool-star svg { width: 1.3em; color: var(--glint); pointer-events: none; }
+.toolbox button:is(:hover, :focus-visible) { border-color: var(--glint); }
+.tool-star[aria-pressed="true"] {
+  background: var(--glint);
+  color: var(--paper);
+  box-shadow: 0 0 0 5px var(--halo), 0 0 32px var(--halo);
+}
+.tool-star[aria-pressed="true"] svg { color: inherit; }
+.tool-panel {
+  margin-top: 16px;
+  min-height: 365px;
+  padding: clamp(20px, 2.6vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--mist), transparent 74%), var(--paper);
+}
+.tool-controls { display: flex; gap: 8px; align-items: center; }
+.tool-controls button { width: 38px; height: 38px; border-radius: 50%; font: 18px var(--body); }
+.tool-controls .tool-play { font-size: 13px; }
+.tool-index { margin-right: auto; color: var(--glint); font: 500 12px var(--mono); letter-spacing: .12em; }
+#tool-detail h3 { margin: 23px 0 10px; font: 600 clamp(24px, 2.3vw, 36px)/1.1 var(--head); letter-spacing: -.04em; }
+#tool-detail p { margin: 0; color: var(--dim); font: 15px/1.65 var(--body); }
+#tool-detail ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 22px 0 0; list-style: none; perspective: 700px; }
+#tool-detail li { border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; font: 12px/1.3 var(--mono); background: var(--mist); }
+@media (max-width: 900px) {
+  .toolbox { grid-template-columns: 1fr; gap: 12px; }
+  .tool-stage, .tool-panel { width: min(100%, 540px); margin: auto; }
+  .tool-panel { min-height: 330px; }
+}
+@container (max-width: 380px) {
+  .tool-star { flex-direction: column; gap: 3px; padding: 7px 10px; border-radius: 12px; }
+}

@@ -1,0 +1,134 @@
+.section-wheel {
+  --accent: var(--cyan);
+  --edge: color-mix(in srgb, var(--accent) 42%, transparent);
+  --glass: color-mix(in srgb, var(--paper) 89%, var(--accent));
+  --pitch: min(46px, 11svh);
+  --step: 26deg;
+  --depth: calc(var(--pitch) / sin(var(--step)));
+  --turn: 320ms cubic-bezier(.2,.75,.25,1);
+  --range: 2;
+  --above: min(var(--range), var(--active));
+  --below: min(var(--range), var(--last) - var(--active));
+  position: fixed;
+  top: 50%;
+  left: 16px;
+  z-index: 42;
+  width: 36px;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-65%, -50%) perspective(600px) rotateY(38deg);
+  transition: opacity 300ms, transform 300ms;
+}
+
+html[data-theme="day"] .section-wheel {
+  --accent: color-mix(in srgb, var(--cyan) 44%, var(--ink));
+}
+
+.section-wheel:is([data-visible="true"], :has(:focus-visible)) {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.wheel-card {
+  width: 132px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--glass) 79%, transparent);
+  backdrop-filter: blur(13px);
+  box-shadow: inset 0 1px var(--line), 0 6px 22px color-mix(in srgb, var(--night) 18%, transparent);
+  perspective: 450px;
+}
+
+.wheel-card > div { animation: wheel-flip 280ms ease-out; }
+.wheel-card span { display: block; color: var(--accent); font: 500 11px/1.3 var(--mono); letter-spacing: .14em; }
+.wheel-card strong { display: block; margin-top: 4px; font: 600 16px/1.2 var(--head); }
+@keyframes wheel-flip {
+  from { opacity: 0; transform: rotateX(-75deg); }
+}
+
+.wheel-track {
+  position: relative;
+  height: calc((2 * var(--range) + 1) * var(--pitch));
+}
+
+.wheel-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: var(--pitch);
+  background: var(--edge);
+  transform: translateY(calc(-50% + (var(--below) - var(--above)) * var(--pitch) / 2))
+    scaleY(calc(var(--above) + var(--below)));
+  transition: transform var(--turn);
+}
+
+.wheel-hub {
+  position: absolute;
+  inset: 50% 0 auto;
+  perspective: calc(10 * var(--pitch));
+}
+
+.wheel-cylinder {
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--depth))) rotateX(calc(var(--active) * var(--step) + var(--tilt, 0deg)));
+  transition: transform var(--turn);
+}
+
+.section-wheel button {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  font: 500 11px/1 var(--mono);
+  opacity: max(0, 1 - var(--distance) * .26);
+  transform: translate(-50%, -50%) rotateX(calc(-1 * var(--index) * var(--step)))
+    translateZ(var(--depth)) scale(max(.65, 1.12 - var(--distance) * .16));
+  transition: opacity 240ms, transform var(--turn);
+}
+
+.section-wheel button:is(:hover, :focus-visible) { border-color: var(--accent); opacity: 1; }
+.section-wheel button[data-outside="true"] { opacity: 0; pointer-events: none; }
+.section-wheel button[aria-current] {
+  color: var(--paper);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--edge), 0 0 23px var(--edge), inset 0 1px var(--line);
+}
+
+@media (max-width: 767px) {
+  .section-wheel {
+    left: auto;
+    right: 8px;
+    --pitch: 36px;
+    --range: 1;
+    transform: translate(65%, -50%) perspective(600px) rotateY(-38deg);
+  }
+  .wheel-card { margin: 0 0 8px -62px; width: 98px; padding: 7px 9px; }
+  .wheel-card span { font-size: 9px; }
+  .wheel-card strong { font-size: 13px; }
+  .section-wheel button { width: 29px; height: 28px; font-size: 10px; }
+  .section-wheel button[data-far="true"] { opacity: 0; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-wheel { transform: translate(0, -50%); transition: opacity 200ms; }
+  .wheel-card > div { animation: none; }
+  .wheel-track::before, .wheel-hub, .wheel-cylinder, .section-wheel button { transition: none; }
+  .wheel-cylinder, .wheel-hub { transform: none; }
+  .section-wheel button {
+    transform: translate(-50%, calc(-50% + (var(--index) - var(--active)) * var(--pitch)))
+      scale(max(.7, 1.1 - var(--distance) * .16));
+  }
+}

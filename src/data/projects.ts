@@ -1,5 +1,5 @@
-import namai from '../../assets/images/projects/namai.gif';
-import designify from '../../assets/images/projects/designify.gif';
+import namai from '../../assets/images/projects/namai.webp';
+import designify from '../../assets/images/projects/designify.webp';
 const crop = '/work/crop-still.webp';
 const finance = '/work/finance-still.webp';
 const tax = '/work/tax-still.webp';

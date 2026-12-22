@@ -1,6 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { motion } from 'framer-motion';
 
 (() => {
   'use strict';
@@ -13,12 +12,13 @@ import { motion } from 'framer-motion';
     catch { return { enabled: false, position: 0, volume: .32 }; }
   }
   const saved = readPreferences();
+  const clampUnit = value => Math.min(1, Math.max(0, value));
 
   function SoundController() {
     const audioRef = React.useRef(null);
     const controllerRef = React.useRef(null);
     const wantedRef = React.useRef(false);
-    const volumeRef = React.useRef(Number(saved.volume) || 0);
+    const volumeRef = React.useRef(clampUnit(Number(saved.volume) || 0));
     const positionRef = React.useRef(Number(saved.position) || 0);
     const actionRef = React.useRef(0);
     const fadeRef = React.useRef({ frame: 0, token: 0 });
@@ -27,8 +27,7 @@ import { motion } from 'framer-motion';
     const [volume, setVolume] = React.useState(volumeRef.current);
     const [volumeOpen, setVolumeOpen] = React.useState(false);
     const [playing, setPlaying] = React.useState(false);
-    const [failed, setFailed] = React.useState(false);
-    const [status, setStatus] = React.useState(saved.enabled ? 'Soundtrack paused. Activate the gramophone to resume.' : 'Soundtrack off');
+    const [status, setStatus] = React.useState(saved.enabled ? 'Soundtrack paused. Activate the headphones to resume.' : 'Soundtrack off');
     const [resumeAvailable, setResumeAvailable] = React.useState(Boolean(saved.enabled));
 
     React.useEffect(() => {
@@ -60,9 +59,9 @@ import { motion } from 'framer-motion';
       const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration;
       function step(now) {
         if (token !== fade.token) return;
-        const progress = ms ? Math.min(1, (now - startTime) / ms) : 1;
+        const progress = ms ? clampUnit((now - startTime) / ms) : 1;
         const eased = 1 - (1 - progress) ** 3;
-        audio.volume = startVolume + (target - startVolume) * eased;
+        audio.volume = clampUnit(startVolume + (target - startVolume) * eased);
         if (progress < 1) fade.frame = requestAnimationFrame(step);
         else { fade.frame = 0; done?.(); }
       }
@@ -102,7 +101,6 @@ import { motion } from 'framer-motion';
         wantedRef.current = false;
         audio.volume = volumeRef.current;
         setPlaying(false);
-        setFailed(true);
         setStatus('Soundtrack could not be loaded');
         setResumeAvailable(false);
         persist(false);
@@ -141,7 +139,6 @@ import { motion } from 'framer-motion';
         if (!wantedRef.current) return;
         wantedRef.current = false;
         setPlaying(false);
-        setFailed(true);
         setStatus('Soundtrack could not be loaded');
         setResumeAvailable(false);
         persist(false);
@@ -161,13 +158,10 @@ import { motion } from 'framer-motion';
 
     const controllerClass = `sound-controller${playing ? ' is-playing' : ''}${volumeOpen ? ' is-volume-open' : ''}`;
     return h('div', { className: controllerClass, ref: controllerRef },
-      h(motion.button, {
+      h('button', {
         className: 'gramophone-trigger', type: 'button', onClick: () => { setVolumeOpen((open) => !open); togglePlayback(); },
         'aria-label': playing ? 'Pause background soundtrack' : (resumeAvailable ? 'Resume background soundtrack' : 'Play background soundtrack'),
         'aria-pressed': playing, 'aria-expanded': volumeOpen, 'aria-controls': 'music-volume', title: playing ? 'Pause soundtrack and adjust volume' : 'Play soundtrack and adjust volume',
-        whileHover: { y: -2, rotateX: 5, rotateY: -6 },
-        whileTap: { scale: .97 },
-        transition: { type: 'spring', stiffness: 260, damping: 22 }
       },
         h('svg', { className: 'music-model', viewBox: '0 0 100 100', focusable: 'false', 'aria-hidden': 'true' },
             h('defs', null,

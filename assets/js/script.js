@@ -44,11 +44,13 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
     projectTrigger = document.activeElement;
     const artwork = $('#dialog-art');
     artwork.dataset.logo = project.art;
-    artwork.classList.add('logo-stage');
-    const logo = new Image();
-    logo.alt = '';
-    if (!project.screen) logo.src = projectLogos[project.art];
-    artwork.replaceChildren(logo);
+    if (!project.screen) {
+      artwork.classList.add('logo-stage');
+      const logo = new Image();
+      logo.alt = '';
+      logo.src = projectLogos[project.art];
+      artwork.replaceChildren(logo);
+    }
     $('#dialog-kicker').textContent = `${project.number} / ${project.category}`;
     $('#dialog-title').textContent = project.name;
     $('#dialog-description').textContent = project.description;
@@ -229,8 +231,21 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Flip, Observer, MotionPathPlu
 
   // Scroll progress and top button.
   const progress = $('.scroll-progress'), backTop = $('.back-top');
-  function updateScroll() { const max = document.documentElement.scrollHeight - innerHeight; progress.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`; backTop.classList.toggle('visible', scrollY > 500); }
-  addEventListener('scroll', updateScroll, { passive: true }); updateScroll();
+  let scrollFrame = 0;
+  function updateScroll() {
+    scrollFrame = 0;
+    const range = document.documentElement.scrollHeight - innerHeight;
+    const fraction = range > 0 ? Math.max(0, Math.min(1, scrollY / range)) : 0;
+    progress.style.transform = 'scaleX(' + fraction + ')';
+    backTop.classList.toggle('visible', scrollY > 500);
+  }
+  function scheduleScroll() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+  }
+  addEventListener('scroll', scheduleScroll, { passive: true });
+  addEventListener('resize', scheduleScroll);
+  new ResizeObserver(scheduleScroll).observe(document.body);
+  updateScroll();
   backTop.addEventListener('click', () => reducedMotion() ? scrollTo({ top: 0, behavior: 'instant' }) : gsap.to(window, { duration: .9, ease: 'power3.inOut', overwrite: 'auto', scrollTo: { y: 0, autoKill: true } }));
 
   // Skill constellation.

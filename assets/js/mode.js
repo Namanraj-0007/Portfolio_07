@@ -14,6 +14,16 @@ button.onclick = () => {
 };
 const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
 function update() { document.querySelector('#ist').textContent = clock.format(new Date()) + ' IST'; }
-update();
-const timer = setInterval(update, 15000);
-import.meta.hot?.dispose(() => clearInterval(timer));
+let timer;
+function syncClock() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  update();
+  timer = setTimeout(syncClock, 60000 - Date.now() % 60000);
+}
+document.addEventListener('visibilitychange', syncClock);
+syncClock();
+import.meta.hot?.dispose(() => {
+  clearTimeout(timer);
+  document.removeEventListener('visibilitychange', syncClock);
+});

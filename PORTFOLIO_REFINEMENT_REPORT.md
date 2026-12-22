@@ -4,9 +4,7 @@ Reviewed on 22 December 2026 in the existing Vite, HTML, CSS, JavaScript and Rea
 
 ## Release status
 
-The production build passes. **Live contact delivery is blocked.** The authorized submission reached EmailJS. Its first send returned HTTP 412 with “Gmail_API: Invalid grant. Please reconnect your Gmail account”. The application retained the draft and skipped the visitor confirmation. No successful delivery was observed.
-
-The mailbox owner needs to reconnect Gmail for `service_at3kuip` in [EmailJS](https://dashboard.emailjs.com/). After reconnection, check the template destinations described in [CONTACT.md](CONTACT.md) and repeat one authorized submission. Confirm both mailboxes and the inbox Reply-To. No credentials belong in this repository.
+The production build passes. **EmailJS accepted both messages** during the authorized localhost retest after the service update. Service `service_at3kuip` returned HTTP 200 OK for the inbox template `template_y5am5de` and visitor confirmation `template_kj7s16m`. The form displayed “Message sent. Thank you!” Mailbox receipt and Reply-To remain unverified. See [CONTACT.md](CONTACT.md).
 
 GitHub returned data on one run, then HTTP 403 on later public API requests. Refresh and the profile link remain available. A saved snapshot can only appear after an earlier successful load.
 
@@ -43,7 +41,7 @@ Used Chromium via temporary Playwright tooling outside the repository against Vi
 | Projects | Opened and closed all six dialogs. Tested Stories/List, direct hash entry, Ctrl+K search by MapLibre, keyboard selection, a forecast step, Escape, Back, Forward and copying a case URL to the clipboard. All three videos started in Chromium. |
 | External links | HTTP 200 for all three flagship repositories, RouteGuard’s app and the tax calculator repository. Removed five HTTP 404 destinations covering Crop Yield and Smart Finance source/demo links plus the Income Tax demo. No substitute deployments were inferred. |
 | Resume | Browser download produced `NamandipRaj_Resume.pdf`. SHA-256 hashes matched across the selected original, public copy and production output. |
-| Contact | Required fields, whitespace, invalid email and short message were rejected. One live request failed with the Gmail grant error above. Intercepted success produced two requests and the success message. Simulation does not verify mailbox delivery. |
+| Contact | Required fields, whitespace, invalid email and short message were rejected. The initial Gmail grant error (HTTP 412) preserved the draft and skipped confirmation. Both the simulated success path and the subsequent live retest completed both requests. |
 | GitHub | Live response and subsequent 403 observed. Controlled responses exercised loading, repository and language rendering, empty data, failed refresh with retained data and failure without a snapshot. |
 | Theme and navigation | Verified day/night switch, stored theme and recruiter mode after reload, portrait menu, section jump, Tab into Stories, Ctrl+K, empty results, arrows, Enter, Escape and back to top. Sound playback entered the playing state and was toggled off. |
 | Skills and terminal | Changed the globe category by keyboard, drag and controls. Opened a linked case study. Checked a RouteGuard FAQ response, terminal project opening, history and clear. |

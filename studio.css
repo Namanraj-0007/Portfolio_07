@@ -56,7 +56,7 @@ html[data-theme] .ask-button{background:#0b2139dc;color:white;border:1px solid #
 html[data-theme] :is(.command-box,.ask-panel){background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 html[data-theme] :is(.command-option,.command-search input,.ask-title h3,.ask-messages p,#ask-input){color:var(--ink);font-size:15px}
 html[data-theme] :is(.command-option.selected,.ask-messages .answer){background:var(--line)}
-html[data-theme] main>.section,html[data-theme] body>.site-footer{background:var(--surface);color:var(--ink);border-top:1px solid var(--line)}
+html[data-theme] main>.section{background:var(--surface);color:var(--ink);border-top:1px solid var(--line)}
 html[data-theme] main>.section:nth-child(odd){background:var(--panel)}
 html[data-theme] .section h2{font:600 clamp(42px,5.6vw,94px)/1.05 var(--head);letter-spacing:-.06em;color:var(--ink)}
 html[data-theme] .section h2 em{font:inherit;color:var(--cyan);background:none;-webkit-text-fill-color:currentColor}
@@ -194,4 +194,10 @@ html[data-theme] .section:focus{outline:none}
  .back-top.visible~.ask-button{font-size:0;width:42px;height:42px;display:grid;place-content:center;padding:0}
  .back-top.visible~.ask-button:before{margin:0;font-size:21px}
  html[data-recruiter] #home .sound-controller{left:5%;right:auto;bottom:16px}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-recruiter]) .gramophone-trigger { transition: transform .2s ease; }
+  html:not([data-recruiter]) .gramophone-trigger:hover { transform: translateY(-2px) rotateX(5deg) rotateY(-6deg); }
+  html:not([data-recruiter]) .gramophone-trigger:active { transform: scale(.97); }
 }

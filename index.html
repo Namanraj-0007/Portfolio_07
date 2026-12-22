@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071126">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('namandip-portfolio-theme')||'night'}catch{document.documentElement.dataset.theme='night'}</script>
+  <meta name="author" content="Namandip Raj">
+  <meta name="copyright" content="© Namandip Raj — Original portfolio design and code">
   <meta name="description" content="Namandip Raj — Generative AI Developer, Python and Full-Stack Engineer.">
-  <title>Namandip Raj — Portfolio</title>
-  <link rel="icon" href="./assets/images/favicon.png">
+  <title>Namandip Raj | Portfolio</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/images/namandip-tab.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./assets/js/script.js"></script>
@@ -54,7 +56,7 @@
         <div class="cta"><a href="#projects">Selected work <span>↓</span></a><a id="resume" href="/NamandipRaj_Resume.pdf" download>Resume <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg></a></div>
       </div>
       <svg class="orbit-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="orbit-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs><path d="M425 408Q392 346 365 286" marker-end="url(#orbit-arrow)"/><path d="M590 410Q627 355 653 326" marker-end="url(#orbit-arrow)"/><path d="M650 525Q710 505 774 501" marker-end="url(#orbit-arrow)"/><path d="M612 681Q653 716 671 748" marker-end="url(#orbit-arrow)"/><path d="M390 688Q348 723 327 751" marker-end="url(#orbit-arrow)"/><path d="M350 535Q294 535 230 535" marker-end="url(#orbit-arrow)"/><path d="M405 430Q375 370 348 326" marker-end="url(#orbit-arrow)"/><circle class="orbit-spark" cx="0" cy="0" r="5"/></svg>
-      <button class="portrait-wrap" id="portrait-wrap" type="button" aria-label="Explore portfolio sections" aria-expanded="false"><img src="./assets/images/naman-portrait-cutout.png" alt="Illustrated portrait of Namandip Raj" class="hero-portrait"></button>
+      <button class="portrait-wrap" id="portrait-wrap" type="button" aria-label="Explore portfolio sections" aria-expanded="false"><img src="./assets/images/naman-portrait-cutout.webp" fetchpriority="high" alt="Illustrated portrait of Namandip Raj" class="hero-portrait"></button>
       <nav class="orbit-nav" id="orbit-nav" aria-label="Portfolio sections" aria-hidden="true">
         <a class="orbit-link orbit-about" href="#about"><strong>About</strong><span>Story · Education</span></a>
         <a class="orbit-link orbit-projects" href="#projects"><strong>Projects</strong><span>Selected work</span></a>
@@ -83,7 +85,7 @@
       </div>
       <div class="github-board">
         <div class="github-top">
-          <span class="github-avatar"><img src="./assets/images/github-avatar.jpeg" alt="" loading="lazy"></span>
+          <span class="github-avatar"><img src="./assets/images/github-avatar.webp" alt="" loading="lazy"></span>
           <strong>@Namanraj-0007</strong>
           <div id="repo-summary"></div>
           <button id="github-refresh" type="button">Refresh</button>
@@ -129,22 +131,13 @@
           <h2>Get in <em>touch</em></h2>
           <div class="mail-stage" aria-hidden="true">
             <div class="mail-shadow"></div>
-            <div class="mail-object">
-              <div class="mail-back"></div>
-              <div class="mail-flap"></div>
-              <div class="mail-letter">
-                <span>To Namandip</span><strong id="mail-from">From you</strong>
-                <i></i><i></i><i></i>
-              </div>
-              <div class="mail-pocket"></div>
-              <div class="mail-seal">↗</div>
-            </div>
+            <img class="mail-object" src="./assets/images/contact-envelope.webp" alt="" width="900" height="675" loading="lazy" decoding="async" draggable="false">
           </div>
           <a href="mailto:namandraj0007@gmail.com" class="email-address">namandraj0007@gmail.com ↗</a>
           <div class="contact-social"><a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
         </div>
         <form id="contact-form" class="contact-form">
-          <div class="form-top"><strong>New message</strong><span id="mail-progress" aria-hidden="true"></span></div>
+          <div class="form-top"><strong id="mail-from">New message</strong><span id="mail-progress" aria-hidden="true"></span></div>
           <div class="form-row"><label>Your name<input type="text" name="name" id="input-name" autocomplete="name" required maxlength="80" placeholder="What should I call you?"></label>
           <label>Email address<input type="email" name="email" id="input-email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
           </div><label>Subject<input type="text" name="subject" id="input-subject" required maxlength="120" placeholder="A few words about it"></label>
@@ -157,7 +150,38 @@
     </section>
   </main>
 
-  <footer class="site-footer"><a class="nav-name" href="#home"><span class="status-dot"></span> Naman</a><p>Namandip Raj</p><div><a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn ↗</a><span>© 2026</span></div></footer>
+  <footer class="signature-footer">
+    <div class="footer-columns">
+      <div class="footer-availability">
+        <h2>Availability</h2>
+        <p>Open to engineering opportunities.</p>
+        <a href="mailto:namandraj0007@gmail.com">namandraj0007@gmail.com <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Navigation</h2>
+        <div class="footer-index">
+          <a href="#about">About</a>
+          <a href="#projects">Selected work</a>
+          <a href="#skills">Skills</a>
+          <a href="#journey">Experience</a>
+          <a href="#activity">Activity</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+      <div class="footer-social">
+        <h2>Social</h2>
+        <a href="https://github.com/Namanraj-0007" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://www.linkedin.com/in/namandip-raj-48b639250/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <p class="footer-name">NAMANDIP RAJ<span>.</span></p>
+    <div class="footer-colophon">
+      <small>© <time id="footer-year"></time> Namandip Raj</small>
+      <small>Portfolio design &amp; code by <strong>Namandip Raj</strong></small>
+      <a href="#home">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <script type="module" src="./assets/js/footer.js"></script>
   <button class="back-top" type="button" aria-label="Back to top">↑</button>
   <button class="ask-button" type="button" aria-label="Ask Naman" aria-expanded="false" aria-controls="ask-panel">Ask Naman</button>
   <aside class="ask-panel" id="ask-panel" hidden><div class="ask-title"><div><span class="eyebrow">PORTFOLIO FAQ</span><h3>Ask Naman</h3></div><button class="ask-close" type="button" aria-label="Close FAQ">×</button></div><div class="ask-messages" id="ask-messages" role="log"><p class="answer">Hi! I can answer questions about my projects, skills, education, and experience.</p></div><form id="ask-form"><input id="ask-input" aria-label="Ask about Namandip" placeholder="What would you like to know?" required><button aria-label="Send question">↗</button></form><small>Answers come from the verified portfolio information.</small></aside>

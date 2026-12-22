@@ -14,95 +14,39 @@ html[data-theme="day"] #contact { --mail-accent: #24647a; }
 #contact .contact-social a:hover, #contact .email-address:hover { text-decoration: underline; text-underline-offset: 5px; }
 
 .mail-stage {
+  position: relative;
   width: min(100%, 430px);
   aspect-ratio: 1.38;
-  position: relative;
-  perspective: 850px;
-  background: radial-gradient(ellipse closest-side, var(--mail-mist), transparent);
-  container-type: inline-size;
-}
-.mail-stage::before, .mail-stage::after {
-  content: "✦";
-  position: absolute;
-  top: 33%;
-  right: 12%;
-  color: var(--mail-accent);
-  font-size: 24px;
-  text-shadow: 0 0 15px var(--mail-accent);
-}
-.mail-stage::after { top: 67%; left: 8%; right: auto; font-size: 15px; }
-.mail-shadow {
-  position: absolute;
-  inset: 89% 20% 2%;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--night) 48%, transparent);
-  filter: blur(12px);
+  margin-block: 12px 22px;
+  perspective: 900px;
 }
 .mail-object {
   position: absolute;
-  width: 57%;
-  height: 45%;
-  left: 21%;
-  top: 40%;
-  transform-style: preserve-3d;
-  transform: rotateX(8deg) rotateY(-12deg) rotateZ(-6deg);
+  width: 87%;
+  height: auto;
+  left: 5%;
+  top: 1%;
+  user-select: none;
+  filter: drop-shadow(0 12px 12px #01091650);
 }
-.mail-back, .mail-flap, .mail-pocket {
+.mail-shadow {
   position: absolute;
-  inset: 0;
-  border-radius: 12px;
-}
-.mail-back {
-  background: linear-gradient(135deg, var(--violet), var(--night2));
-  box-shadow: 0 3px 0 var(--violet), 0 6px 0 var(--night2), 0 18px 32px var(--mail-mist);
-}
-.mail-flap {
-  transform-origin: center top;
-  transform: translateZ(3px) rotateX(168deg);
-  background: linear-gradient(var(--violet), var(--cyan));
-  clip-path: polygon(0 0, 100% 0, 54% 62%, 46% 62%);
-}
-.mail-letter {
-  position: absolute;
-  inset: -29% 8% 39%;
-  padding: 4cqw;
-  border-radius: 9px;
-  background: linear-gradient(145deg, white, #e3ecfb);
-  box-shadow: 0 5px 16px #07112642;
-  transform: translateZ(5px) rotateZ(-4deg);
-  color: var(--night);
-}
-.mail-letter span { font: 500 2.5cqw var(--mono); }
-.mail-letter strong { display: block; font: 700 4cqw var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mail-letter i { display: block; width: 90%; height: 3px; border-radius: 4px; margin-top: 1.5cqw; background: #bbcbe3; }
-.mail-letter i:last-child { width: 60%; }
-.mail-pocket {
-  transform: translateZ(9px);
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(115deg, var(--cyan), var(--violet));
-}
-.mail-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 100%, 50% 40%, 100% 100%);
-  background: linear-gradient(165deg, var(--violet), var(--cyan));
-}
-.mail-seal {
-  position: absolute;
-  top: 49%;
-  left: 41%;
-  width: 18%;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
+  inset: 89% 20% 5%;
   border-radius: 50%;
-  transform: translateZ(14px);
-  background: var(--night2);
-  color: var(--cyan);
-  font: 5cqw var(--mono);
-  box-shadow: 0 3px 0 var(--night), 0 6px 12px #07112650;
+  background: #010a14;
+  filter: blur(10px);
 }
+html[data-theme="day"] .mail-object {
+  filter: drop-shadow(0 10px 10px #25466522) saturate(.78);
+}
+html[data-theme="day"] .mail-shadow { background: #24465c40; }
+#mail-from {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#mail-progress { flex-shrink: 0; }
 #contact-form {
   padding: clamp(20px, 3vw, 36px);
   border-radius: 20px;

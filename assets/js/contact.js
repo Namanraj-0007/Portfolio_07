@@ -40,9 +40,7 @@ export function mountContact() {
   const form = document.getElementById('contact-form');
   const submit = document.getElementById('submit-button');
   const status = document.getElementById('form-status');
-  const letter = document.querySelector('.mail-letter');
   const envelope = document.querySelector('.mail-object');
-  const flap = document.querySelector('.mail-flap');
   const shadow = document.querySelector('.mail-shadow');
   const stage = document.querySelector('.mail-stage');
   const required = [...form.querySelectorAll('[required]')];
@@ -52,15 +50,15 @@ export function mountContact() {
 
   function update() {
     const name = control('name').value.trim();
-    document.getElementById('mail-from').textContent = name ? 'From ' + name : 'From you';
+    document.getElementById('mail-from').textContent = name ? 'From ' + name : 'New message';
     const message = control('message');
     document.getElementById('char-count').textContent = message.value.length + ' / ' + message.maxLength;
     const completed = required.filter(field => field.value.trim() && field.validity.valid).length;
     const progress = completed / required.length;
     document.getElementById('mail-progress').style.setProperty('--filled', progress);
     if ((motion.matches && !compact()) && !flight?.isActive()) {
-      gsap.to(letter, { yPercent: -18 * progress, rotationZ: -4 + progress * 4,
-        duration: .5, ease: 'power3.out', overwrite: true });
+      gsap.to(envelope, { yPercent: -4 * progress,
+        duration: .5, ease: 'power3.out', overwrite: 'auto' });
     }
   }
   form.addEventListener('input', event => {
@@ -76,7 +74,7 @@ export function mountContact() {
 
   function tilt(x, y) {
     if (!(motion.matches && !compact()) || flight?.isActive()) return;
-    gsap.to(envelope, { rotationY: -12 + x * 24, rotationX: 8 - y * 20, rotationZ: -6 + x * 6,
+    gsap.to(envelope, { rotationY: x * 16, rotationX: -y * 12, rotationZ: x * 4,
       duration: .55, ease: 'power3.out', overwrite: 'auto' });
   }
   stage.addEventListener('pointermove', event => {
@@ -94,17 +92,16 @@ export function mountContact() {
   function celebrate() {
     if (!(motion.matches && !compact())) return;
     const distance = stage.clientWidth;
-    gsap.killTweensOf([letter, envelope]);
+    gsap.killTweensOf(envelope);
     flight = gsap.timeline({ onComplete: update })
-      .to(letter, { yPercent: 38, rotationZ: 0, duration: .34, ease: 'power2.in' })
-      .to(flap, { rotationX: 0, z: 11, duration: .38, ease: 'power2.inOut' })
+      .to(envelope, { yPercent: 0, scale: .96, duration: .18 })
       .to(shadow, { scale: .3, opacity: 0, duration: .45 }, '>')
       .to(envelope, {
         motionPath: [{ x: -distance * .1, y: 12 }, { x: distance * .16, y: -45 }, { x: distance * .55, y: -210 }],
         rotationZ: 24, rotationY: 55, scale: .28, duration: .82, ease: 'power2.in',
       }, '<')
       .to(envelope, { opacity: 0, duration: .22 }, '-=.22')
-      .set([letter, flap, envelope], { clearProps: 'transform' })
+      .set(envelope, { clearProps: 'transform' })
       .fromTo(envelope, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .55, ease: 'power3.out', clearProps: 'transform,opacity' })
       .to(shadow, { opacity: 1, scale: 1, duration: .45 }, '<');
   }

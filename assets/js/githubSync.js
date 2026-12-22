@@ -96,13 +96,20 @@ export function watchGithub(user) {
       refresh.disabled = false;
     }
   }
-  const check = () => update();
+  // Fetch only when the activity section is close to the viewport.
+  let nearby = false;
+  const check = () => { if (nearby) update(); };
+  const observer = new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    check();
+  }, { rootMargin: '600px 0px' });
+  observer.observe(document.getElementById('activity'));
   const manual = () => update(true);
   refresh.addEventListener('click', manual);
   document.addEventListener('visibilitychange', check);
   const timer = setInterval(check, 10 * minutes);
-  check();
   import.meta.hot?.dispose(() => {
+    observer.disconnect();
     clearInterval(timer);
     document.removeEventListener('visibilitychange', check);
     refresh.removeEventListener('click', manual);

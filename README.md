@@ -24,7 +24,7 @@ Use the repository root as the Vercel project directory. The settings in `vercel
 
 Once Vercel is connected to this GitHub repository and `main` is the production branch, publish a reviewed local commit with `git push origin main`. Check the deployment log, the resume download and `/#case/namai` on the deployed site. Case studies use URL fragments, so they require no server rewrites.
 
-The last live contact test returned an expired Gmail grant. Reconnect Gmail in EmailJS before relying on contact delivery. See [CONTACT.md](CONTACT.md).
+The contact form defaults to EmailJS service `service_at3kuip`. See [CONTACT.md](CONTACT.md) for template settings and mailbox verification.
 
 - **Recommended (no tokens required):** Import `Namanraj-0007/Portfolio_07` in the Vercel dashboard and deploy. Vercel detects Vite, runs `npm run build`, and serves `dist/`.
 - **Optional environment overrides:** If you need to override the default public EmailJS settings, add any `VITE_EMAILJS_*` variables listed in `.env.example` under **Project Settings → Environment Variables** (see `CONTACT.md`).
